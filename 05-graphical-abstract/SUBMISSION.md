@@ -28,3 +28,8 @@
   - 图注内容误上图被拦下；
   - 同一份 IR 可复跑出结构一致的图稿，便于返修与版本比对。
 - 未覆盖：面板数 > 6 时建议拆图；PNG/PDF 导出依赖环境转换器。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

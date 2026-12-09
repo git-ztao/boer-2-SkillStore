@@ -2,22 +2,83 @@
   "_comment": "示例输出（EXAMPLE ONLY）：仅示意 result.json 字段结构，内容为虚构示意论文，非任何正式案例结果。",
   "case_id": "EXAMPLE-CASE-000",
   "status": "partial",
-  "editable_deck": { "path": null, "slides": 5, "template": null, "notes": true,
-                     "note": "示例环境无 python-pptx，交付 deck.md + deck.html；可复现命令见 build_report.json" },
-  "exports": [],
+  "editable_deck": {
+    "path": "deck.pptx",
+    "slides": 5,
+    "template": null,
+    "notes": true,
+    "fallback": "deck.fodp（LibreOffice 可编辑）",
+    "note": "build_report.json 的 per_slide 记录每页版式与占位符"
+  },
+  "exports": [
+    {
+      "path": "deck.pdf",
+      "format": "PDF"
+    },
+    {
+      "path": "slide-01.png",
+      "format": "PNG",
+      "note": "逐页预览，页数与源文件一致"
+    }
+  ],
   "slide_ledger": [
-    { "id": "S4", "role": "result", "claim": "容量保持率由 62% 提升至 91%",
-      "bullets": [{ "text": "改性后容量保持率由 62% 提升至 91%",
-                    "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } }],
-      "evidence": [{ "type": "figure", "ref": "Fig. 2", "locator": "论文第5页图2" },
-                   { "type": "table", "ref": "Table 1", "locator": "论文第6页表1" }],
+    {
+      "id": "S4",
+      "role": "result",
+      "claim": "容量保持率由 62% 提升至 91%",
+      "bullets": [
+        {
+          "text": "改性后容量保持率由 62% 提升至 91%",
+          "source": {
+            "file": "example_paper.pdf",
+            "locator": "第4页第1段",
+            "quote": "容量保持率由 62% 提升至 91%"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "type": "figure",
+          "ref": "Fig. 2",
+          "locator": "论文第5页图2"
+        },
+        {
+          "type": "table",
+          "ref": "Table 1",
+          "locator": "论文第6页表1"
+        }
+      ],
       "notes": "这是全篇最关键的一页，讲完停一下让听众看图；被追问样本量时回答材料未给每组 n，属于局限。",
-      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } }
+      "source": {
+        "file": "example_paper.pdf",
+        "locator": "第4页",
+        "quote": "容量保持率由 62% 提升至 91%"
+      }
+    }
   ],
   "figure_inventory": [
-    { "ref": "Fig. 1", "caption": "图1 材料制备流程示意", "locator": "论文第3页图1", "used_on": ["S3"] },
-    { "ref": "Fig. 2", "caption": "图2 循环性能曲线", "locator": "论文第5页图2", "used_on": ["S4"] },
-    { "ref": "Table 1", "caption": "表1 主要性能指标对比", "locator": "论文第6页表1", "used_on": [] }
+    {
+      "ref": "Fig. 1",
+      "caption": "图1 材料制备流程示意",
+      "locator": "论文第3页图1",
+      "used_on": [
+        "S3"
+      ]
+    },
+    {
+      "ref": "Fig. 2",
+      "caption": "图2 循环性能曲线",
+      "locator": "论文第5页图2",
+      "used_on": [
+        "S4"
+      ]
+    },
+    {
+      "ref": "Table 1",
+      "caption": "表1 主要性能指标对比",
+      "locator": "论文第6页表1",
+      "used_on": []
+    }
   ],
   "narrative": {
     "question": "界面缺陷是该材料循环寿命的主要瓶颈",
@@ -26,7 +87,11 @@
     "conclusion": "界面钝化可推广到同类材料体系",
     "limitation": "材料未给出每组样本量与厚度梯度对比"
   },
-  "checks": { "validation": "pass", "build": "fallback", "export": "unavailable" },
+  "checks": {
+    "validation": "pass",
+    "build": "fallback",
+    "export": "unavailable"
+  },
   "uncertainty": [
     "论文图 1/图 2 未能提取为图片文件，页面以编号+图注占位，需人工替换",
     "论文未给出每组样本量 n",
@@ -35,5 +100,10 @@
   "change_log": [
     "v1: 依据 example_paper.pdf 生成 5 页（封面/问题/方法/结果/结论）",
     "v1: 图表引用限定在 figures 台账内（Fig.1、Fig.2、Table 1）"
-  ]
+  ],
+  "_v2_note": "示例：v2 起 build 按模板版式与占位符写入，export 产出 deck.pdf + 逐页 PNG 预览，并新增 edit 子命令做源保留式编辑；此处字段仅示意结构。",
+  "edit_report": {
+    "path": "edit_report.json",
+    "note": "使用 edit 子命令时产出，记录每条 op 的 before/after 与未命中原因"
+  }
 }

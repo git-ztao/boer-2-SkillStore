@@ -13,48 +13,139 @@
     "slide_limit": 12,
     "planned_slides": 11,
     "qa_min": 3,
-    "narrative_order": ["问题", "方法", "结果", "局限", "结论", "问答"],
+    "narrative_order": [
+      "问题",
+      "方法",
+      "结果",
+      "局限",
+      "结论",
+      "问答"
+    ],
     "estimated_speaking_min": 8.03
   },
   "slide_ledger": [
-    { "id": "S5", "role": "result", "claim": "容量保持率由 62% 提升至 91%",
+    {
+      "id": "S5",
+      "role": "result",
+      "claim": "容量保持率由 62% 提升至 91%",
       "evidence_strength": "moderate",
       "bullets": [
-        { "text": "改性后容量保持率由 62% 提升至 91%",
-          "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } }
+        {
+          "text": "改性后容量保持率由 62% 提升至 91%",
+          "source": {
+            "file": "example_paper.pdf",
+            "locator": "第4页第1段",
+            "quote": "容量保持率由 62% 提升至 91%"
+          }
+        }
       ],
-      "evidence": [{ "type": "figure", "ref": "Fig. 2", "locator": "论文第5页图2" }],
+      "evidence": [
+        {
+          "type": "figure",
+          "ref": "Fig. 2",
+          "locator": "论文第5页图2"
+        }
+      ],
       "notes": "这是全篇最关键的一页，讲完停一下让评审看曲线走势；措辞用提示而不是证实。",
-      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } },
-    { "id": "S7", "role": "limitation", "claim": "未做厚度梯度与样本量说明",
+      "source": {
+        "file": "example_paper.pdf",
+        "locator": "第4页",
+        "quote": "容量保持率由 62% 提升至 91%"
+      }
+    },
+    {
+      "id": "S7",
+      "role": "limitation",
+      "claim": "未做厚度梯度与样本量说明",
       "evidence_strength": "moderate",
       "bullets": [
-        { "text": "未做厚度梯度对比",
-          "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } },
-        { "text": "材料未给出每组样本量",
-          "source": { "file": "example_paper.pdf", "locator": "第4页第3段", "quote": "材料未给出每组样本量" } }
+        {
+          "text": "未做厚度梯度对比",
+          "source": {
+            "file": "example_paper.pdf",
+            "locator": "第2页第4段",
+            "quote": "未做厚度梯度对比"
+          }
+        },
+        {
+          "text": "材料未给出每组样本量",
+          "source": {
+            "file": "example_paper.pdf",
+            "locator": "第4页第3段",
+            "quote": "材料未给出每组样本量"
+          }
+        }
       ],
       "notes": "主动讲局限：没有厚度梯度所以给不出最优厚度，没有样本量所以不能声称统计显著。",
-      "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } }
+      "source": {
+        "file": "example_paper.pdf",
+        "locator": "第2页第4段",
+        "quote": "未做厚度梯度对比"
+      }
+    }
   ],
   "qa": [
-    { "category": "mechanism", "question": "钝化层为什么能提升循环寿命？机制是什么？",
-      "answer_points": ["钝化层抑制界面副反应，减少活性锂消耗", "材料未给出直接的界面成分证据，机制为推断"],
-      "backup_slide": "B1" },
-    { "category": "data", "question": "每组样本量是多少？有没有显著性检验？",
-      "answer_points": ["材料未给出每组样本量与显著性检验", "因此结论强度标为中等，作为提示性结果"],
-      "backup_slide": "B2" },
-    { "category": "control", "question": "与未改性基线相比，测试条件是否一致？",
-      "answer_points": ["同一循环条件下比较容量保持率", "倍率性能为目测结论，未给统计检验"],
-      "backup_slide": "B2" },
-    { "category": "limitation", "question": "为什么只做 5 nm？有没有做厚度梯度？",
-      "answer_points": ["材料未做厚度梯度对比，无法给出最优厚度", "厚度梯度对比是下一步工作"],
-      "backup_slide": "B1" }
+    {
+      "category": "mechanism",
+      "question": "钝化层为什么能提升循环寿命？机制是什么？",
+      "answer_points": [
+        "钝化层抑制界面副反应，减少活性锂消耗",
+        "材料未给出直接的界面成分证据，机制为推断"
+      ],
+      "backup_slide": "B1"
+    },
+    {
+      "category": "data",
+      "question": "每组样本量是多少？有没有显著性检验？",
+      "answer_points": [
+        "材料未给出每组样本量与显著性检验",
+        "因此结论强度标为中等，作为提示性结果"
+      ],
+      "backup_slide": "B2"
+    },
+    {
+      "category": "control",
+      "question": "与未改性基线相比，测试条件是否一致？",
+      "answer_points": [
+        "同一循环条件下比较容量保持率",
+        "倍率性能为目测结论，未给统计检验"
+      ],
+      "backup_slide": "B2"
+    },
+    {
+      "category": "limitation",
+      "question": "为什么只做 5 nm？有没有做厚度梯度？",
+      "answer_points": [
+        "材料未做厚度梯度对比，无法给出最优厚度",
+        "厚度梯度对比是下一步工作"
+      ],
+      "backup_slide": "B1"
+    }
   ],
-  "editable_deck": { "path": null, "slides": 11, "template": null, "notes": true,
-                     "note": "示例环境无 python-pptx，交付 deck.md + deck.html；可复现命令见 build_report.json" },
-  "exports": [],
-  "checks": { "validation": "pass", "build": "fallback", "export": "unavailable" },
+  "editable_deck": {
+    "path": "deck.pptx",
+    "slides": 11,
+    "template": null,
+    "notes": true,
+    "fallback": "deck.fodp（LibreOffice 可编辑）",
+    "note": "build_report.json 的 per_slide 记录每页版式与占位符"
+  },
+  "exports": [
+    {
+      "path": "deck.pdf",
+      "format": "PDF"
+    },
+    {
+      "path": "slide-01.png",
+      "format": "PNG",
+      "note": "逐页预览，页数与源文件一致"
+    }
+  ],
+  "checks": {
+    "validation": "pass",
+    "build": "fallback",
+    "export": "unavailable"
+  },
   "uncertainty": [
     "材料未给出每组样本量与显著性检验，相关结论强度标为 moderate/weak",
     "论文图 1/图 2 未能提取为图片文件，图 2 按表1数据重绘，需人工替换",
@@ -63,5 +154,10 @@
   "change_log": [
     "v1: 按 12 分钟预算规划 9 页正片 + 2 页备用，叙事顺序为问题→方法→结果→局限→结论→问答",
     "v1: 为每页标注 evidence_strength，并把样本量缺失同步写入局限页与 qa"
-  ]
+  ],
+  "_v2_note": "示例：v2 起 build 按模板版式与占位符写入，export 产出 deck.pdf + 逐页 PNG 预览，并新增 edit 子命令做源保留式编辑；此处字段仅示意结构。",
+  "edit_report": {
+    "path": "edit_report.json",
+    "note": "使用 edit 子命令时产出，记录每条 op 的 before/after 与未命中原因"
+  }
 }

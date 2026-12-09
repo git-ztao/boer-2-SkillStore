@@ -3,23 +3,81 @@
   "case_id": "EXAMPLE-CASE-000",
   "status": "partial",
   "chart_type": "bar",
-  "editable_source": { "path": "chart.svg", "format": "SVG", "editable_text": true },
+  "editable_source": {
+    "path": "chart.svg",
+    "format": "SVG",
+    "editable_text": true
+  },
   "exports": [
-    { "path": "chart.svg", "format": "SVG", "vector": true, "note": "示例环境无 matplotlib，由内置 SVG 渲染器生成" }
+    {
+      "path": "chart.svg",
+      "format": "SVG",
+      "vector": true,
+      "note": "示例环境无 matplotlib，由内置 SVG 渲染器生成"
+    },
+    {
+      "path": "chart.png",
+      "format": "PNG"
+    },
+    {
+      "path": "chart.pdf",
+      "format": "PDF"
+    }
   ],
-  "data_source": { "file": "source_data_example.csv", "rows": 6, "columns": ["group", "treatment", "value", "sd", "n"] },
+  "data_source": {
+    "file": "source_data_example.csv",
+    "rows": 6,
+    "columns": [
+      "group",
+      "treatment",
+      "value",
+      "sd",
+      "n"
+    ]
+  },
   "field_mapping": [
-    { "series": "Control", "column": "value", "rows": [0, 1, 2], "error_column": "sd" },
-    { "series": "Model", "column": "value", "filter": { "column": "group", "equals": "Model" }, "error_column": "sd" }
+    {
+      "series": "Control",
+      "column": "value",
+      "rows": [
+        0,
+        1,
+        2
+      ],
+      "error_column": "sd"
+    },
+    {
+      "series": "Model",
+      "column": "value",
+      "filter": {
+        "column": "group",
+        "equals": "Model"
+      },
+      "error_column": "sd"
+    }
   ],
   "glyph_ledger_path": "glyph_ledger.json",
   "annotations": {
     "axis_units": "y: 相对表达量（a.u.）",
     "error_bars": "SD",
     "n_per_group": 3,
-    "significance": [{ "between": ["Control", "Model"], "symbol": "**", "p": 0.004, "test": "two-way ANOVA + Tukey" }]
+    "significance": [
+      {
+        "between": [
+          "Control",
+          "Model"
+        ],
+        "symbol": "**",
+        "p": 0.004,
+        "test": "two-way ANOVA + Tukey"
+      }
+    ]
   },
-  "checks": { "validation": "pass", "glyph_mapping": "pass", "export": "unavailable" },
+  "checks": {
+    "validation": "pass",
+    "glyph_mapping": "pass",
+    "export": "unavailable"
+  },
   "uncertainty": [
     "示例环境未安装 matplotlib，PDF/PNG 未生成；可复现命令：python scripts/chartkit.py render --ir chart_ir.json --outdir . --dpi 600",
     "显著性标记仅为示意，正式案例必须来自材料中的检验结果"
@@ -27,5 +85,10 @@
   "change_log": [
     "v1: 依据 source_data_example.csv 绘制 2 系列 × 3 类别柱状图，误差线为 SD",
     "v1: y 轴标签写入单位 a.u.，图例由 series 生成"
-  ]
+  ],
+  "_v2_note": "示例：v2 起 export 同时产出 PNG 与 PDF（cairosvg/inkscape/rsvg-convert/soffice/无头浏览器逐级兜底），并新增 edit 子命令做源保留式编辑；此处字段仅示意结构。",
+  "edit_report": {
+    "path": "edit_report.json",
+    "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
+  }
 }

@@ -3,32 +3,115 @@
   "case_id": "EXAMPLE-CASE-000",
   "status": "partial",
   "editable_source": {
-    "path": "apparatus.svg", "format": "SVG",
-    "layers": ["background", "phases", "connections", "units", "steps", "legend"], "editable_text": true
+    "path": "apparatus.svg",
+    "format": "SVG",
+    "layers": [
+      "background",
+      "phases",
+      "connections",
+      "units",
+      "steps",
+      "legend"
+    ],
+    "editable_text": true
   },
-  "exports": [{ "path": "apparatus.svg", "format": "SVG", "note": "示例环境无 SVG→PNG 转换器" }],
+  "exports": [
+    {
+      "path": "apparatus.svg",
+      "format": "SVG",
+      "note": "示例环境无 SVG→PNG 转换器"
+    },
+    {
+      "path": "apparatus.png",
+      "format": "PNG"
+    },
+    {
+      "path": "apparatus.pdf",
+      "format": "PDF"
+    }
+  ],
   "unit_ledger": [
-    { "id": "u_reactor", "name": "固定床反应器", "kind": "reactor", "phase": "p2",
-      "params": { "温度": "300 ℃", "催化剂": "Cat-X" },
-      "source": { "file": "example_material.txt", "locator": "装置清单第3项", "quote": "固定床反应器，300 ℃，装填 Cat-X" } }
+    {
+      "id": "u_reactor",
+      "name": "固定床反应器",
+      "kind": "reactor",
+      "phase": "p2",
+      "params": {
+        "温度": "300 ℃",
+        "催化剂": "Cat-X"
+      },
+      "source": {
+        "file": "example_material.txt",
+        "locator": "装置清单第3项",
+        "quote": "固定床反应器，300 ℃，装填 Cat-X"
+      }
+    }
   ],
   "connection_ledger": [
-    { "id": "c3", "from": "u_reactor", "to": "u_cond", "stream": "material", "from_port": "out", "to_port": "in",
-      "source": { "file": "example_material.txt", "locator": "装置清单连接3", "quote": "反应器出口接冷凝器" } }
+    {
+      "id": "c3",
+      "from": "u_reactor",
+      "to": "u_cond",
+      "stream": "material",
+      "from_port": "out",
+      "to_port": "in",
+      "source": {
+        "file": "example_material.txt",
+        "locator": "装置清单连接3",
+        "quote": "反应器出口接冷凝器"
+      }
+    }
   ],
   "step_ledger": [
-    { "no": 3, "text": "在 300 ℃ 固定床反应器中反应", "unit_ids": ["u_reactor"], "text_order": 3, "terminal": false,
-      "source": { "file": "example_material.txt", "locator": "步骤3", "quote": "3. 300 ℃ 反应" } }
+    {
+      "no": 3,
+      "text": "在 300 ℃ 固定床反应器中反应",
+      "unit_ids": [
+        "u_reactor"
+      ],
+      "text_order": 3,
+      "terminal": false,
+      "source": {
+        "file": "example_material.txt",
+        "locator": "步骤3",
+        "quote": "3. 300 ℃ 反应"
+      }
+    }
   ],
   "phase_ledger": [
-    { "id": "p2", "name": "阶段二 反应与分离", "goal": "完成催化反应并分离产物",
-      "inputs": ["净化进料"], "outputs": ["粗产物", "尾气"], "depends_on": ["p1"] }
+    {
+      "id": "p2",
+      "name": "阶段二 反应与分离",
+      "goal": "完成催化反应并分离产物",
+      "inputs": [
+        "净化进料"
+      ],
+      "outputs": [
+        "粗产物",
+        "尾气"
+      ],
+      "depends_on": [
+        "p1"
+      ]
+    }
   ],
   "legend_mapping": [
-    { "visual": "蓝色实线箭头", "meaning": "物料流向", "maps_to": "stream=material" },
-    { "visual": "灰色虚线箭头", "meaning": "废料/排出", "maps_to": "stream=waste" }
+    {
+      "visual": "蓝色实线箭头",
+      "meaning": "物料流向",
+      "maps_to": "stream=material"
+    },
+    {
+      "visual": "灰色虚线箭头",
+      "meaning": "废料/排出",
+      "maps_to": "stream=waste"
+    }
   ],
-  "checks": { "validation": "pass", "layout": "pass", "export": "unavailable" },
+  "checks": {
+    "validation": "pass",
+    "layout": "pass",
+    "export": "unavailable"
+  },
   "uncertainty": [
     "GC-MS 部件材料未给参数，params 留空",
     "示例环境无 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/apparatuskit.py export --ir apparatus_ir.json --outdir . --dpi 600"
@@ -36,5 +119,10 @@
   "change_log": [
     "v1: 依据 example_material.txt 生成 5 部件、5 连接、5 步骤、3 阶段",
     "v1: 尾气排出用 waste 流类型单列一条连接，未与物料流混用"
-  ]
+  ],
+  "_v2_note": "示例：v2 起 export 同时产出 PNG 与 PDF（cairosvg/inkscape/rsvg-convert/soffice/无头浏览器逐级兜底），并新增 edit 子命令做源保留式编辑；此处字段仅示意结构。",
+  "edit_report": {
+    "path": "edit_report.json",
+    "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
+  }
 }

@@ -27,3 +27,8 @@
   - 目标、听众、时长、页数、叙事顺序、证据强度、问答准备逐项可审查；
   - 环境缺 python-pptx / soffice 时不伪造产物，给出降级交付与可复现命令。
 - 未覆盖：讲述时长按 130 字/分钟估算，真实语速因人而异；听众画像依赖 `task.md` 给出的信息，材料不足时按保守假设处理并写入 `uncertainty`。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

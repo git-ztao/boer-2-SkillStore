@@ -86,7 +86,7 @@ python scripts/apparatuskit.py render --ir /app/work/apparatus_ir.json --outdir 
 python scripts/apparatuskit.py export --ir /app/work/apparatus_ir.json --outdir /app/output --dpi 600
 python scripts/apparatuskit.py check  --ir /app/work/apparatus_ir.json --outdir /app/output
 ```
-导出按 cairosvg → inkscape → rsvg-convert 尝试；全部不可用时写 `unavailable`，不要伪造 PNG。`check_report.json` 中 `svg.editable_text` 必须为 true。
+导出同时产出 **PNG 与 PDF**：按 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器（Chrome/Chromium/Edge）逐级尝试；PNG 按 `--dpi` 缩放，无头浏览器按 SVG 实际尺寸截图，PDF 用矢量方式导出。全部不可用时 `export_report.json` 写 `unavailable`（只出一种写 `partial`），此时**不要伪造 PNG/PDF**，在 `result.json` 里如实说明并给出可复现的导出命令。
 
 ### 步骤 5：编辑任务
 保留旧版本（`apparatus_v1.svg`），只改 IR 后重跑；每次修改写一条 `change_log`（改了什么、依据哪段材料）。
@@ -126,3 +126,33 @@ python scripts/apparatuskit.py all --ir examples/minimal_apparatus_ir.json --out
 - 单阶段部件数 > 10 时需要手工指定 `rank` 或拆面板。
 - 流向词表覆盖常见类型；新增类型需同步 `references/stream-and-step-rules.md` 与脚本内 `STREAM_TYPES`。
 - 改动脚本后必须重跑示例自测，确认 `errors=0` 且 SVG 仍含 `<text>`。
+
+## 9. 导出兜底与源保留式编辑（v2 增补）
+
+### 9.1 导出兜底
+`export` 现在同时产出 PNG 与 PDF，转换器链为：cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器（Chrome/Chromium/Edge，含常见安装路径探测）。
+- `export_report.json` 会分别记录 `png_converter` / `pdf_converter` 与每一次尝试的失败原因，`status` 取 `ok | partial | unavailable`。
+- `check_report.json` 新增 `pdf.exists` / `pdf.is_pdf`，与 `png` 一并核对。
+- 即使环境没有任何 SVG 转换器，`apparatus.svg` 仍是可编辑交付件；缺的只是预览，必须如实写进 `uncertainty`。
+
+### 9.2 源保留式编辑（`edit` 子命令）
+当任务是"在已有 SVG 上改"而不是重新生成时，用 `edit` 做局部改写，**未触及的图层、样式与坐标逐字节保留**：
+
+```bash
+python scripts/apparatuskit.py edit --svg /app/work/apparatus_v1.svg --ops /app/work/ops.json \
+       --out /app/output/apparatus.svg --outdir /app/output
+```
+
+`ops.json` 支持的 op：
+
+| op | 必填字段 | 作用 |
+| --- | --- | --- |
+| `set_text` | `id`、`text`（可选 `text_index`） | 只改写该元素内第 n 个 `<text>` 的文字，矩形/连线等图形保持不变 |
+| `set_attr` | `id`、`attr`、`value` | 增改元素属性（如 `fill`、`stroke-width`、`data-role`） |
+| `delete` | `id` | 删除整个元素（分组 / 关系线 / 图例项） |
+| `replace_text` | `find`、`text` | 全局文本替换（统一改名、术语校正） |
+| `append` | `xml`（可选 `parent_id`） | 追加一段 SVG 片段（新增注释、补充图元） |
+
+- 每次编辑**另存新文件**（`apparatus_v1.svg` → `apparatus.svg`），`edit_report.json` 记录每条 op 的 before/after 与未命中原因，便于回退与复核。
+- 编辑后必须重跑 `export` + `check`，确认 PNG/PDF 与 `editable_text` 仍正常。
+- 元素没有 `id` 时，先在源 SVG 里补 `id` 再编辑，不要靠坐标猜位置。

@@ -20,7 +20,7 @@ description: 生成并多轮编辑可编辑的学术演示稿。以页级中间�
 - 输入 `/input/case.json` 与同目录 `task.md`，**读实际文件**。
 - 工作目录 `/app/work`，交付目录 `/app/output`。
 - 自带 `scripts/deckkit.py`（仅标准库；本赛题用 `--profile edit`）：`validate / build / export / check / diff / all`。
-- python-pptx 可用时生成 `deck.pptx`；不可用时降级为 `deck.md` + `deck.html` 并如实标记。
+- python-pptx 可用时按**模板版式与占位符**生成可编辑 `deck.pptx`：每页按 `layout` 名 → 角色提示 → 占位符配对挑选版式，标题/正文写入真实占位符，图片优先插入图片占位符，备注写入备注页；`build_report.json` 的 `per_slide` 记录每页实际版式与命中的占位符。python-pptx 缺失时生成 LibreOffice 可直接编辑的 `deck.fodp` 并尝试用 soffice 转 `deck.pptx`，同时给出 `deck.md` + `deck.html` 预览，全部如实标记。
 - 预算约 64 次模型请求 / 900 秒 / 单次 16384 token：先落盘再优化。
 
 ## 3. 输出契约
@@ -44,7 +44,7 @@ description: 生成并多轮编辑可编辑的学术演示稿。以页级中间�
 }
 ```
 
-同时交付：`deck.pptx`（或降级文件）、`deck_ir.json`、`deck.pdf`（可导出时）、`version_diff.json`（多轮迭代时）、`validation_report.json`、`build_report.json`、`export_report.json`、`check_report.json`。
+同时交付：`deck.pptx`（python-pptx 缺失时为可编辑的 `deck.fodp`）、`deck_ir.json`、`deck.pdf` 与逐页 PNG 预览（可导出时）、`version_diff.json`（多轮迭代时）、`validation_report.json`、`build_report.json`、`export_report.json`、`check_report.json`。
 
 ## 4. 工作流程
 
@@ -130,3 +130,35 @@ python scripts/deckkit.py diff --ir examples/minimal_deck_ir.json --ir-b example
 - 换语言编辑不做机器翻译质量保证，只保证术语、单位、数值不变。
 - 页数 > 30 时建议按"主线 + 备用页"分层。
 - 改动脚本后必须重跑示例自测，确认 `errors=0` 且 diff 结果符合预期。
+
+## 9. 构建 / 导出 / 编辑的 v2 增强
+
+### 9.1 真正基于版式与占位符构建
+`build` 不再固定使用空白版式：按 `layout` 名精确匹配 → 角色提示（如 `title` → Title Slide、`result` → Title and Content）→ 标题+正文占位符配对 → 空白版式兜底的顺序挑版式，并把内容写进占位符；图片优先插入图片占位符（保持占位框内的原始比例），备注写入备注页。
+- `build_report.json` 的 `per_slide` 逐页记录 `layout` / `matched_by` / `placeholders_used`，可直接核对"内容是否写进了正确占位符"。
+- `--base <已有 pptx>`：以既有演示文稿为起始 deck 继续构建（题面要求 actual starting deck 时使用）。
+- python-pptx 缺失时改为产出 `deck.fodp`（LibreOffice 可直接编辑）并尝试转 `deck.pptx`，不再只给不可编辑的 md/html。
+
+### 9.2 导出兜底
+`export` = soffice 转 PDF + 逐页 PNG 预览（pdftoppm → PyMuPDF → soffice）。`check_report.json` 新增 `previews.count` 与 `layout_usage`，可核对每页版式、占位符数量与预览页数是否与源文件一致。
+
+### 9.3 源保留式编辑（`edit` 子命令）
+在**既有 pptx** 上做局部改写，未触及的版式、母版、主题与格式原样保留：
+
+```bash
+python scripts/deckkit.py edit --src /app/work/deck_v1.pptx --ops /app/work/ops.json \
+       --out /app/output/deck.pptx --outdir /app/output
+```
+
+| op | 必填字段 | 作用 |
+| --- | --- | --- |
+| `set_text` | `slide`、`text` +（`placeholder` / `shape` / `find` 之一） | 替换形状文本，保留首个 run 的字体/字号/颜色 |
+| `replace_text` | `slide`、`find`、`text` | 页内查找替换（术语统一、数字校正） |
+| `set_notes` | `slide`、`text` | 改写演讲备注 |
+| `add_slide` | `role` 或 `layout`、`claim`（可选 `bullets`/`notes`） | 按模板版式新增一页 |
+| `delete_slide` | `slide` | 删除指定页 |
+| `move_slide` | `slide`、`to` | 调整页序 |
+| `replace_picture` | `slide`、`path` +（`placeholder` / `shape` / `find`） | 按原宽度换图，保持新图宽高比 |
+
+- 每次编辑另存新文件，`edit_report.json` 记录每条 op 的 before/after 与未命中原因（`ops_skipped`），便于回退与复核。
+- 编辑后重跑 `export` + `check`，确认页数、预览与备注覆盖仍然正确。

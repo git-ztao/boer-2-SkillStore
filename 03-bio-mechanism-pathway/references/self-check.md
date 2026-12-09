@@ -33,3 +33,8 @@
 - [ ] `layout_report.json` 的 overflow / overlaps 已处理
 - [ ] `change_log` 记录取舍与修改依据
 - [ ] 材料缺失、名称歧义、导出失败分别说明；`status` 与实际一致
+
+## v2 增补核对项
+- [ ] 导出件同时含 PNG 与 PDF（或逐页 PNG 预览），`export_report.json` 记录了实际使用的转换器
+- [ ] 转换器缺失时如实写 `unavailable`/`partial`，并给出可复现命令，没有伪造预览图
+- [ ] 若做了编辑：`edit_report.json` 中每条 op 都有 before/after，且源版本文件仍保留可回退

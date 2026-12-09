@@ -28,3 +28,8 @@
   - 每页的版式、占位符、继承关系、页脚页码都能逐条核对；
   - 环境缺 python-pptx / soffice 时不伪造产物，给出降级交付与可复现命令。
 - 未覆盖：脚本只做结构与一致性校验，配色搭配与留白节奏等视觉质量需渲染预览人工确认；多母版、自定义动画、SmartArt 不在校验范围内，需在 `uncertainty` 说明。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

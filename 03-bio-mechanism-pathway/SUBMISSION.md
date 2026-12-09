@@ -28,3 +28,8 @@
   - 图例与编码一致性可被机器核对；
   - 改一个标签只需改 IR 一处并重渲染，不需要整张重画。
 - 未覆盖：单区室实体数 > 12 时需手工指定 `rank`；PNG/PDF 导出依赖环境中的转换器。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

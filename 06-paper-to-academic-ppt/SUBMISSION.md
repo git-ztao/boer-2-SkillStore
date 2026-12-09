@@ -28,3 +28,8 @@
   - 改一页只改 IR 一处并重跑，不会"改坏母版和后面所有页"；
   - 环境缺 python-pptx / soffice 时不伪造产物，而是给出降级交付与可复现命令。
 - 未覆盖：无法从 PDF 提取的图片只能以编号+图注占位；多栏复杂版式需要模板提供对应版式。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

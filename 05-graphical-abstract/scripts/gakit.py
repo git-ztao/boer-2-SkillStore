@@ -15,6 +15,7 @@ gakit.py —— Graphical Abstract（图形摘要）工具箱
 仅使用 Python 标准库。
 """
 import argparse
+import io
 import json
 import os
 import re
@@ -297,39 +298,185 @@ def render_svg(ir, lay, path):
     return overflow
 
 
-def export(svg, outdir, dpi):
-    os.makedirs(outdir, exist_ok=True)
-    png = os.path.join(outdir, os.path.splitext(os.path.basename(svg))[0] + ".png")
-    tried = []
+# ---------------------------------------------------------------- export
+_EXTRA_PATHS = {
+    "msedge": [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+               r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"],
+    "chrome": [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+               r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+               os.path.expandvars(r"%LocalAppData%\Google\Chrome\Application\chrome.exe"),
+               "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"],
+    "google-chrome": ["/usr/bin/google-chrome", "/usr/local/bin/google-chrome"],
+    "chromium": ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium"],
+    "soffice": [r"C:\Program Files\LibreOffice\program\soffice.exe",
+                r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+                "/usr/bin/soffice", "/usr/local/bin/soffice"],
+    "libreoffice": ["/usr/bin/libreoffice", "/usr/local/bin/libreoffice"],
+    "inkscape": [r"C:\Program Files\Inkscape\bin\inkscape.exe",
+                 r"C:\Program Files\Inkscape\inkscape.exe",
+                 "/usr/bin/inkscape", "/usr/local/bin/inkscape"],
+    "rsvg-convert": ["/usr/bin/rsvg-convert", "/usr/local/bin/rsvg-convert"],
+}
+
+
+def _which(*names):
+    """按 PATH 查找，找不到时回退到常见安装路径。"""
+    for n in names:
+        p = shutil.which(n) or shutil.which(n + ".exe")
+        if p:
+            return p
+        for cand in _EXTRA_PATHS.get(n, []):
+            if cand and os.path.exists(cand):
+                return cand
+    return None
+
+
+def _has_cairosvg():
     try:
         import cairosvg  # noqa: F401
-        p = subprocess.run([sys.executable, "-c",
-                            "import cairosvg,sys;cairosvg.svg2png(url=sys.argv[1],write_to=sys.argv[2],dpi=int(sys.argv[3]))",
-                            svg, png, str(dpi)], capture_output=True, text=True, timeout=180)
-        if p.returncode == 0 and os.path.exists(png):
-            return {"status": "ok", "converter": "cairosvg", "png": png, "attempts": [{"converter": "cairosvg", "status": "ok"}]}
-        tried.append({"converter": "cairosvg", "status": "failed", "stderr": (p.stderr or "")[:200]})
+        return True
+    except Exception:
+        return False
+
+
+def _svg_size(svg):
+    """从 SVG 根元素读取像素尺寸；读不到时回退 1600x1200。"""
+    try:
+        s = io.open(svg, "r", encoding="utf-8").read(4000)
+        w = re.search(r'<svg[^>]*\swidth="([0-9.]+)', s)
+        h = re.search(r'<svg[^>]*\sheight="([0-9.]+)', s)
+        if w and h:
+            return max(200, int(float(w.group(1)))), max(200, int(float(h.group(1))))
+        vb = re.search(r'viewBox="\s*[-0-9.]+[ ,]+[-0-9.]+[ ,]+([0-9.]+)[ ,]+([0-9.]+)', s)
+        if vb:
+            return max(200, int(float(vb.group(1)))), max(200, int(float(vb.group(2))))
+    except Exception:
+        pass
+    return 1600, 1200
+
+
+def _scale(dpi):
+    """把目标 DPI 换算成浏览器设备缩放倍数（96dpi 为 1.0），限制在 1~4。"""
+    try:
+        return max(1.0, min(4.0, float(dpi) / 96.0))
+    except Exception:
+        return 1.0
+
+
+def _run(cmd, expect, tried, name, timeout=240):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        if p.returncode == 0 and os.path.exists(expect) and os.path.getsize(expect) > 0:
+            tried.append({"converter": name, "status": "ok"})
+            return True
+        tried.append({"converter": name, "status": "failed", "stderr": (p.stderr or "")[:300]})
     except Exception as e:
-        tried.append({"converter": "cairosvg", "status": "unavailable", "reason": str(e)[:120]})
-    for exe, args in (("inkscape", ["--export-type=png", "--export-dpi={dpi}", "--export-filename={png}", "{svg}"]),
-                      ("rsvg-convert", ["-d", "{dpi}", "-p", "{dpi}", "-o", "{png}", "{svg}"])):
-        bin_ = shutil.which(exe) or shutil.which(exe + ".exe")
-        if not bin_:
-            tried.append({"converter": exe, "status": "unavailable", "reason": "not on PATH"})
-            continue
-        try:
-            p = subprocess.run([bin_] + [a.format(dpi=dpi, png=png, svg=svg) for a in args],
-                               capture_output=True, text=True, timeout=180)
-            if p.returncode == 0 and os.path.exists(png):
-                return {"status": "ok", "converter": exe, "png": png, "attempts": tried + [{"converter": exe, "status": "ok"}]}
-            tried.append({"converter": exe, "status": "failed", "stderr": (p.stderr or "")[:200]})
-        except Exception as e:
-            tried.append({"converter": exe, "status": "failed", "reason": str(e)[:150]})
-    return {"status": "unavailable", "converter": None, "png": None, "attempts": tried,
-            "note": "无 SVG→PNG 转换器；SVG 仍为可编辑交付件"}
+        tried.append({"converter": name, "status": "failed", "reason": str(e)[:200]})
+    return False
 
 
-def check(svg, png):
+def export(svg, outdir, dpi=600):
+    """SVG -> PNG + PDF（真实渲染预览）。
+
+    转换器链：cairosvg -> inkscape -> rsvg-convert -> soffice -> 无头浏览器。
+    任一格式缺失都如实记录，不伪造产物。
+    """
+    os.makedirs(outdir, exist_ok=True)
+    base = os.path.splitext(os.path.basename(svg))[0]
+    png = os.path.join(outdir, base + ".png")
+    pdf = os.path.join(outdir, base + ".pdf")
+    for f in (png, pdf):
+        if os.path.exists(f):
+            os.remove(f)
+    attempts = {"png": [], "pdf": []}
+    rep = {"status": "unavailable", "dpi": dpi, "png": None, "pdf": None,
+           "png_converter": None, "pdf_converter": None, "attempts": attempts}
+    uri = "file:///" + os.path.abspath(svg).replace("\\", "/")
+    browser = _which("google-chrome", "chromium", "chromium-browser", "chrome", "msedge")
+
+    # ---- PNG
+    t = attempts["png"]
+    if _has_cairosvg():
+        if _run([sys.executable, "-c",
+                 "import cairosvg,sys;cairosvg.svg2png(url=sys.argv[1],write_to=sys.argv[2],dpi=int(sys.argv[3]))",
+                 svg, png, str(dpi)], png, t, "cairosvg"):
+            rep["png"], rep["png_converter"] = png, "cairosvg"
+    else:
+        t.append({"converter": "cairosvg", "status": "unavailable", "reason": "module not importable"})
+    if not rep["png"]:
+        exe = _which("inkscape")
+        if not exe:
+            t.append({"converter": "inkscape", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, svg, "--export-type=png", "--export-dpi=%d" % dpi,
+                   "--export-filename=" + png], png, t, "inkscape"):
+            rep["png"], rep["png_converter"] = png, "inkscape"
+    if not rep["png"]:
+        exe = _which("rsvg-convert")
+        if not exe:
+            t.append({"converter": "rsvg-convert", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, "-d", str(dpi), "-p", str(dpi), svg, "-o", png], png, t, "rsvg-convert"):
+            rep["png"], rep["png_converter"] = png, "rsvg-convert"
+    if not rep["png"]:
+        exe = _which("soffice", "libreoffice")
+        if not exe:
+            t.append({"converter": "soffice", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, "--headless", "--convert-to", "png", svg, "--outdir", outdir], png, t, "soffice"):
+            rep["png"], rep["png_converter"] = png, "soffice"
+    if not rep["png"]:
+        if not browser:
+            t.append({"converter": "headless-browser", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
+                   "--force-device-scale-factor=%.2f" % _scale(dpi),
+                   "--window-size=%d,%d" % _svg_size(svg),
+                   "--screenshot=" + png, uri], png, t, "headless-browser"):
+            rep["png"], rep["png_converter"] = png, "headless-browser"
+
+    # ---- PDF
+    t = attempts["pdf"]
+    if _has_cairosvg():
+        if _run([sys.executable, "-c",
+                 "import cairosvg,sys;cairosvg.svg2pdf(url=sys.argv[1],write_to=sys.argv[2])",
+                 svg, pdf], pdf, t, "cairosvg"):
+            rep["pdf"], rep["pdf_converter"] = pdf, "cairosvg"
+    else:
+        t.append({"converter": "cairosvg", "status": "unavailable", "reason": "module not importable"})
+    if not rep["pdf"]:
+        exe = _which("inkscape")
+        if not exe:
+            t.append({"converter": "inkscape", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, svg, "--export-type=pdf", "--export-filename=" + pdf], pdf, t, "inkscape"):
+            rep["pdf"], rep["pdf_converter"] = pdf, "inkscape"
+    if not rep["pdf"]:
+        exe = _which("rsvg-convert")
+        if not exe:
+            t.append({"converter": "rsvg-convert", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, "-f", "pdf", svg, "-o", pdf], pdf, t, "rsvg-convert"):
+            rep["pdf"], rep["pdf_converter"] = pdf, "rsvg-convert"
+    if not rep["pdf"]:
+        exe = _which("soffice", "libreoffice")
+        if not exe:
+            t.append({"converter": "soffice", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([exe, "--headless", "--convert-to", "pdf", svg, "--outdir", outdir], pdf, t, "soffice"):
+            rep["pdf"], rep["pdf_converter"] = pdf, "soffice"
+    if not rep["pdf"]:
+        if not browser:
+            t.append({"converter": "headless-browser", "status": "unavailable", "reason": "not on PATH"})
+        elif _run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                   "--print-to-pdf=" + pdf, uri], pdf, t, "headless-browser"):
+            rep["pdf"], rep["pdf_converter"] = pdf, "headless-browser"
+
+    if rep["png"] and rep["pdf"]:
+        rep["status"] = "ok"
+    elif rep["png"] or rep["pdf"]:
+        rep["status"] = "partial"
+        rep["note"] = "仅导出部分格式；缺失项需在 result.json 中如实说明"
+    else:
+        rep["note"] = ("未找到可用 SVG 转换器（cairosvg / inkscape / rsvg-convert / soffice / 无头浏览器均不可用）；"
+                       "SVG 源文件仍为可编辑交付件，PNG/PDF 预览缺失需在 result.json 中如实说明")
+    return rep
+
+
+def check(svg, png, pdf=None):
     rep = {"svg": {"exists": os.path.exists(svg)}, "png": {"exists": bool(png and os.path.exists(png))}}
     if rep["svg"]["exists"]:
         s = open(svg, "r", encoding="utf-8").read()
@@ -346,7 +493,129 @@ def check(svg, png):
                 rep["png"].update({"width_px": w, "height_px": h, "bytes": os.path.getsize(png)})
         except Exception as e:
             rep["png"]["parse_error"] = str(e)[:100]
+    rep["pdf"] = {"exists": bool(pdf and os.path.exists(pdf))}
+    if rep["pdf"]["exists"]:
+        try:
+            with open(pdf, "rb") as f:
+                head = f.read(5)
+            rep["pdf"].update({"bytes": os.path.getsize(pdf), "is_pdf": head[:4] == b"%PDF"})
+        except Exception as e:
+            rep["pdf"]["parse_error"] = str(e)[:100]
     return rep
+# ---------------------------------------------------------------- edit
+def _esc(t):
+    return (str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _locate(svg, el_id):
+    """按 id 定位元素，返回起止位置、开标签与内部内容；找不到返回 None。"""
+    if not el_id:
+        return None
+    m = re.search(r'<([A-Za-z][\w:-]*)\b[^>]*\bid="%s"' % re.escape(el_id), svg)
+    if not m:
+        return None
+    tag = m.group(1)
+    open_end = svg.index(">", m.start())
+    open_tag = svg[m.start():open_end + 1]
+    if open_tag.endswith("/>"):
+        return {"start": m.start(), "end": open_end + 1, "tag": tag,
+                "open_tag": open_tag, "inner": None}
+    close = svg.index("</%s>" % tag, open_end)
+    return {"start": m.start(), "end": close + len(tag) + 3, "tag": tag,
+            "open_tag": open_tag, "inner": svg[open_end + 1:close]}
+
+
+def edit_svg(src, ops, out_svg):
+    """在既有 SVG 上做局部改写，其余内容逐字节保留（源保留式编辑）。
+
+    支持 op：set_text / set_attr / delete / replace_text / append
+    """
+    svg = io.open(src, "r", encoding="utf-8").read()
+    log, skipped = [], []
+    for op in (ops or []):
+        kind = op.get("op")
+        try:
+            if kind == "set_text":
+                loc = _locate(svg, op.get("id"))
+                if loc is None or loc["inner"] is None:
+                    skipped.append({"op": kind, "id": op.get("id"), "reason": "未找到可改写的元素"})
+                    continue
+                inner = loc["inner"]
+                texts = list(re.finditer(r'(<text\b[^>]*>)(.*?)(</text>)', inner, re.S))
+                ti = int(op.get("text_index", 0))
+                if texts:
+                    tm = texts[ti] if 0 <= ti < len(texts) else texts[0]
+                    before = tm.group(2)
+                    new_inner = inner[:tm.start(2)] + _esc(op.get("text", "")) + inner[tm.end(2):]
+                    new = _esc(op.get("text", ""))
+                else:
+                    before = inner
+                    new = _esc(op.get("text", ""))
+                    new_inner = new
+                svg = (svg[:loc["start"]] + loc["open_tag"] + new_inner
+                       + "</%s>" % loc["tag"] + svg[loc["end"]:])
+                log.append({"op": kind, "id": op.get("id"), "before": before, "after": new,
+                            "text_index": ti, "status": "ok"})
+            elif kind == "set_attr":
+                loc = _locate(svg, op.get("id"))
+                if loc is None:
+                    skipped.append({"op": kind, "id": op.get("id"), "reason": "未找到元素"})
+                    continue
+                ot = loc["open_tag"]
+                attr, val = op.get("attr"), _esc(op.get("value", ""))
+                pat = r'\b%s="[^"]*"' % re.escape(attr)
+                if re.search(pat, ot):
+                    new_ot = re.sub(pat, '%s="%s"' % (attr, val), ot, count=1)
+                elif ot.endswith("/>"):
+                    new_ot = ot[:-2] + ' %s="%s"/>' % (attr, val)
+                else:
+                    new_ot = ot[:-1] + ' %s="%s">' % (attr, val)
+                svg = svg[:loc["start"]] + new_ot + svg[loc["start"] + len(ot):]
+                log.append({"op": kind, "id": op.get("id"), "attr": attr, "value": val, "status": "ok"})
+            elif kind == "delete":
+                loc = _locate(svg, op.get("id"))
+                if loc is None:
+                    skipped.append({"op": kind, "id": op.get("id"), "reason": "未找到元素"})
+                    continue
+                removed = svg[loc["start"]:loc["end"]]
+                svg = svg[:loc["start"]] + svg[loc["end"]:]
+                log.append({"op": kind, "id": op.get("id"), "removed_bytes": len(removed), "status": "ok"})
+            elif kind == "replace_text":
+                find, repl = _esc(op.get("find", "")), _esc(op.get("text", ""))
+                n = svg.count(find) if find else 0
+                if not n:
+                    skipped.append({"op": kind, "find": op.get("find"), "reason": "未找到该文本"})
+                    continue
+                svg = svg.replace(find, repl)
+                log.append({"op": kind, "find": op.get("find"), "after": op.get("text"),
+                            "hits": n, "status": "ok"})
+            elif kind == "append":
+                frag = op.get("xml", "")
+                pid = op.get("parent_id")
+                if pid:
+                    loc = _locate(svg, pid)
+                    if loc is None or loc["inner"] is None:
+                        skipped.append({"op": kind, "parent_id": pid, "reason": "未找到父元素"})
+                        continue
+                    ins = loc["start"] + len(loc["open_tag"])
+                else:
+                    ins = svg.rfind("</svg>")
+                    if ins < 0:
+                        skipped.append({"op": kind, "reason": "未找到 </svg>"})
+                        continue
+                svg = svg[:ins] + frag + svg[ins:]
+                log.append({"op": kind, "parent_id": pid, "status": "ok"})
+            else:
+                skipped.append({"op": kind, "reason": "不支持的 op"})
+        except Exception as e:
+            skipped.append({"op": kind, "id": op.get("id"), "reason": str(e)[:160]})
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_svg)), exist_ok=True)
+    with open(out_svg, "w", encoding="utf-8") as f:
+        f.write(svg)
+    return {"source": src, "edited": out_svg, "ops_total": len(ops or []),
+            "ops_applied": len(log), "ops_skipped": skipped, "log": log,
+            "note": "未触及的元素、样式与坐标逐字节保留；每次编辑另存新文件以便回退"}
 
 
 def main():
@@ -357,11 +626,26 @@ def main():
         p.add_argument("--ir", required=True)
         p.add_argument("--outdir", default="output")
         p.add_argument("--dpi", type=int, default=600)
+    pe = sub.add_parser("edit", help="源保留式编辑已有 SVG")
+    pe.add_argument("--svg", required=True, help="起始 SVG")
+    pe.add_argument("--ops", required=True, help="编辑操作 JSON")
+    pe.add_argument("--out", required=True, help="另存的 SVG 路径")
+    pe.add_argument("--outdir", default="output")
     a = ap.parse_args()
+    if a.cmd == "edit":
+        ops = load_json(a.ops)
+        if isinstance(ops, dict):
+            ops = ops.get("ops") or []
+        r = edit_svg(a.svg, ops, a.out)
+        save_json(r, os.path.join(a.outdir, "edit_report.json"))
+        print(json.dumps({"stage": "edit", "applied": r["ops_applied"],
+                          "skipped": len(r["ops_skipped"]), "out": r["edited"]}, ensure_ascii=False))
+        return
     ir = load_json(a.ir)
     outdir = a.outdir
     svg = os.path.join(outdir, "graphical_abstract.svg")
     png = os.path.join(outdir, "graphical_abstract.png")
+    pdf = os.path.join(outdir, "graphical_abstract.pdf")
 
     if a.cmd in ("validate", "all"):
         rep, ok = validate(ir)
@@ -380,12 +664,12 @@ def main():
     if a.cmd in ("export", "all"):
         r = export(svg, outdir, a.dpi)
         save_json(r, os.path.join(outdir, "export_report.json"))
-        print(json.dumps({"stage": "export", "status": r["status"], "converter": r["converter"]}, ensure_ascii=False))
+        print(json.dumps({"stage": "export", "status": r["status"], "png_converter": r.get("png_converter"), "pdf_converter": r.get("pdf_converter")}, ensure_ascii=False))
     if a.cmd in ("check", "all"):
-        c = check(svg, png)
+        c = check(svg, png, pdf)
         save_json(c, os.path.join(outdir, "check_report.json"))
         print(json.dumps({"stage": "check", "editable_text": c["svg"].get("editable_text"),
-                          "png": c["png"].get("exists")}, ensure_ascii=False))
+                          "png": c["png"].get("exists"), "pdf": c["pdf"].get("exists")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

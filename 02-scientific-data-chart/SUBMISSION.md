@@ -25,3 +25,7 @@
   - 改数据后重跑即可同步更新图与台账，避免"图改了台账没改"；
   - 渲染器、字体、导出失败均有如实记录字段。
 - 未覆盖：内置 SVG 渲染器不支持 box/heatmap（需 matplotlib）；多面板组合图需要按面板分别生成后拼接。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 渲染结束后自动用 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器补齐缺失的 `chart.png` / `chart.pdf`，并在 `render_report.json` 的 `export` 字段记录实际转换器。
+- 新增 `edit` 子命令：在既有 `chart.svg` 上做局部改写（`set_text` / `set_attr` / `delete` / `replace_text` / `append`），未触及的图元与样式逐字节保留，并输出 before/after 的 `edit_report.json`；数值改动必须回到 IR 重跑 `validate` + `ledger`。

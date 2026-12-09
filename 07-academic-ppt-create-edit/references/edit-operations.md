@@ -58,3 +58,24 @@
 - `versions[]` 每项必须有 `version`、`changes`（具体到页）、`reason`（来自哪条指令）。
 - 用 `diff` 生成逐页差异，交付 `version_diff.json`。
 - 出现"改坏"（校验 errors 变多、版面崩坏、引用错位）时，回退到上一版重新编辑，不要在坏版本上叠改。
+
+## 4. 脚本级编辑操作（deckkit edit）
+
+上面的 compress / expand / audience / language / figure / reorder 是**内容层**的编辑意图；落到文件层时用 `deckkit.py edit` 执行，保证未触及的版式、母版与格式原样保留：
+
+```bash
+python scripts/deckkit.py edit --src deck_v1.pptx --ops ops.json --out deck.pptx --outdir /app/output
+```
+
+| op | 必填字段 | 说明 |
+| --- | --- | --- |
+| `set_text` | `slide`、`text` +（`placeholder` / `shape` / `find`） | 替换形状文本，保留首个 run 的字体格式 |
+| `replace_text` | `slide`、`find`、`text` | 页内查找替换 |
+| `set_notes` | `slide`、`text` | 改写备注 |
+| `add_slide` | `role` 或 `layout`、`claim` | 按模板版式新增页 |
+| `delete_slide` | `slide` | 删页 |
+| `move_slide` | `slide`、`to` | 调页序 |
+| `replace_picture` | `slide`、`path` + 定位字段 | 按原宽度换图，保持宽高比 |
+
+- `edit_report.json` 记录每条 op 的 before/after 与 `ops_skipped` 原因；每次编辑另存新文件以便回退。
+- 内容层的约束（数值/单位/术语/结论强度/图表编号不可变）由第 1 节的不变量保证，脚本不做语义判断。

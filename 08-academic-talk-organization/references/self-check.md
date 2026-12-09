@@ -34,3 +34,8 @@
 - [ ] `validation_report.json` errors 为 0，warnings 逐条处理
 - [ ] 缺图、缺模板、导出失败、样本量未知分别说明
 - [ ] `change_log` 记录每轮修改及依据；`status` 与实际一致
+
+## v2 增补核对项
+- [ ] 导出件同时含 PNG 与 PDF（或逐页 PNG 预览），`export_report.json` 记录了实际使用的转换器
+- [ ] 转换器缺失时如实写 `unavailable`/`partial`，并给出可复现命令，没有伪造预览图
+- [ ] 若做了编辑：`edit_report.json` 中每条 op 都有 before/after，且源版本文件仍保留可回退

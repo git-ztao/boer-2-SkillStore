@@ -5,24 +5,71 @@
   "editable_source": {
     "path": "figure.svg",
     "format": "SVG",
-    "layers": ["background", "groups", "relations", "entities", "legend", "annotations"],
+    "layers": [
+      "background",
+      "groups",
+      "relations",
+      "entities",
+      "legend",
+      "annotations"
+    ],
     "editable_text": true
   },
   "exports": [
-    { "path": "figure.svg", "format": "SVG", "note": "矢量源文件，文字为 <text>，可继续编辑" }
+    {
+      "path": "figure.svg",
+      "format": "SVG",
+      "note": "矢量源文件，文字为 <text>，可继续编辑"
+    },
+    {
+      "path": "figure.png",
+      "format": "PNG"
+    },
+    {
+      "path": "figure.pdf",
+      "format": "PDF"
+    }
   ],
   "entity_ledger": [
-    { "id": "e_ligand", "label": "TGF-β", "kind": "protein", "group": "g_extra", "evidence": "stated",
-      "source": { "file": "example_material.txt", "locator": "第2段第1句", "quote": "TGF-β 与受体结合后启动下游信号" } }
+    {
+      "id": "e_ligand",
+      "label": "TGF-β",
+      "kind": "protein",
+      "group": "g_extra",
+      "evidence": "stated",
+      "source": {
+        "file": "example_material.txt",
+        "locator": "第2段第1句",
+        "quote": "TGF-β 与受体结合后启动下游信号"
+      }
+    }
   ],
   "relation_ledger": [
-    { "id": "r5", "from": "e_inhibitor", "to": "e_receptor", "type": "inhibits", "evidence_strength": "low",
-      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "抑制剂 X 阻断受体活性" } }
+    {
+      "id": "r5",
+      "from": "e_inhibitor",
+      "to": "e_receptor",
+      "type": "inhibits",
+      "evidence_strength": "low",
+      "source": {
+        "file": "example_material.txt",
+        "locator": "第3段",
+        "quote": "抑制剂 X 阻断受体活性"
+      }
+    }
   ],
   "legend_mapping": [
-    { "visual": "实线T形端", "meaning": "抑制/阻断", "maps_to": "relation.type=inhibits" }
+    {
+      "visual": "实线T形端",
+      "meaning": "抑制/阻断",
+      "maps_to": "relation.type=inhibits"
+    }
   ],
-  "checks": { "validation": "pass", "layout": "pass", "export": "unavailable" },
+  "checks": {
+    "validation": "pass",
+    "layout": "pass",
+    "export": "unavailable"
+  },
   "uncertainty": [
     "示例环境未安装 SVG→PNG 转换器，PNG/PDF 预览未生成；可复现命令：python scripts/schemakit.py export --ir figure_ir.json --outdir . --dpi 600",
     "抑制剂 X 的抑制强度在材料中未量化，evidence_strength 记为 low"
@@ -30,5 +77,10 @@
   "change_log": [
     "v1: 依据 example_material.txt 生成 6 实体 5 关系，分组为细胞外/细胞质/细胞核",
     "v1: r5 依据第3段判定为 inhibits，方向为 抑制剂X → TβRII"
-  ]
+  ],
+  "_v2_note": "示例：v2 起 export 同时产出 PNG 与 PDF（cairosvg/inkscape/rsvg-convert/soffice/无头浏览器逐级兜底），并新增 edit 子命令做源保留式编辑；此处字段仅示意结构。",
+  "edit_report": {
+    "path": "edit_report.json",
+    "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
+  }
 }

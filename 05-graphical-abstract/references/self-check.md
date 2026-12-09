@@ -30,3 +30,8 @@
 - [ ] `validation_report.json` errors 为 0，warnings 已逐条处理
 - [ ] 材料缺关键数值、实体歧义、字体缺失、导出失败分别说明
 - [ ] `change_log` 记录取舍与修改依据；`status` 与实际一致
+
+## v2 增补核对项
+- [ ] 导出件同时含 PNG 与 PDF（或逐页 PNG 预览），`export_report.json` 记录了实际使用的转换器
+- [ ] 转换器缺失时如实写 `unavailable`/`partial`，并给出可复现命令，没有伪造预览图
+- [ ] 若做了编辑：`edit_report.json` 中每条 op 都有 before/after，且源版本文件仍保留可回退

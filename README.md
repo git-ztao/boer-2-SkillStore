@@ -37,6 +37,7 @@ python 06-paper-to-academic-ppt/scripts/deckkit.py all \
 ```
 
 脚本仅依赖 Python 标准库；缺少 python-pptx / soffice / cairosvg 时走降级路径并如实标记，不伪造产物。
+v2：绘图四题导出同时产出 PNG+PDF（cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器），并新增 `edit` 源保留式编辑；PPT 四题按模板版式与占位符构建、导出 PDF + 逐页 PNG 预览，python-pptx 缺失时降级为可编辑 `deck.fodp`。
 
 ## 说明
 

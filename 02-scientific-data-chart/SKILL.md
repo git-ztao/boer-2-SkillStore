@@ -81,7 +81,7 @@ python scripts/chartkit.py ledger --ir /app/work/chart_ir.json --outdir /app/out
 python scripts/chartkit.py render --ir /app/work/chart_ir.json --outdir /app/output --dpi 600
 python scripts/chartkit.py check  --ir /app/work/chart_ir.json --outdir /app/output
 ```
-- 渲染器优先 matplotlib（SVG/PDF/PNG 全出），缺失时退回内置 SVG 渲染器（支持 bar/line/scatter），并在 `render_report.json` 写明 `renderer` 与 `fallback_reason`。
+- 渲染器优先 matplotlib（SVG/PDF/PNG 全出），缺失时退回内置 SVG 渲染器（支持 bar/line/scatter），并在 `render_report.json` 写明 `renderer` 与 `fallback_reason`。**无论走哪条渲染路径**，`render` 结束时都会用 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器（Chrome/Chromium/Edge）补齐缺失的 `chart.png` / `chart.pdf`，并在 `render_report.json` 的 `export` 字段记录实际转换器与每次尝试；全部不可用时如实写 `unavailable`，不伪造预览图。
 - 中文标注：先确认可用字体（font-discovery），把字体名写进 `style.font_family`；字体缺失导致方框时，如实记录，不要假装正常。
 - 样式规范见 `references/style-and-export.md`；期刊硬性参数以 `task.md` 为准。
 
@@ -126,3 +126,27 @@ python scripts/chartkit.py all --ir examples/minimal_chart_ir.json --outdir /tmp
 - 内置 SVG 渲染器只支持 bar/line/scatter；box/heatmap 需要 matplotlib。
 - 单图系列数 > 6 或类别数 > 20 时建议拆面板，避免图例与标签不可读。
 - 改动 `chartkit.py` 后必须用 `examples/minimal_chart_ir.json` 重跑自测，确认 `errors=0` 且 `mismatch=0`。
+
+## 9. 导出兜底与源保留式编辑（v2 增补）
+
+### 9.1 导出兜底
+`render` 结束后自动补齐 PNG/PDF：cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器（含常见安装路径探测）。`render_report.json` 的 `export` 字段记录 `png_converter` / `pdf_converter` 与每次尝试，`check_report.json` 核对 `chart.svg` / `chart.png` / `chart.pdf` 三件是否齐备。
+
+### 9.2 源保留式编辑（`edit` 子命令）
+在既有 `chart.svg` 上做局部改写，未触及的图元、样式与坐标逐字节保留：
+
+```bash
+python scripts/chartkit.py edit --svg /app/work/chart_v1.svg --ops /app/work/ops.json \
+       --out /app/output/chart.svg --outdir /app/output
+```
+
+| op | 必填字段 | 作用 |
+| --- | --- | --- |
+| `set_text` | `id`、`text`（可选 `text_index`） | 只改写元素内第 n 个 `<text>`，图形保持不变 |
+| `set_attr` | `id`、`attr`、`value` | 增改属性（`fill`、`stroke-width` 等） |
+| `delete` | `id` | 删除元素 |
+| `replace_text` | `find`、`text` | 全局文本替换 |
+| `append` | `xml`（可选 `parent_id`） | 追加 SVG 片段 |
+
+- 每次编辑另存新文件，`edit_report.json` 记录每条 op 的 before/after 与未命中原因。
+- 编辑只允许改**标注/样式**，不得改数值：改数据必须回到 IR 并重跑 `validate` + `ledger`（`mismatch` 必须为 0）。

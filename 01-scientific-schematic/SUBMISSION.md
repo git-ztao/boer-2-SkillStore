@@ -26,3 +26,8 @@
   - 源文件为分层 SVG 且文字可编辑，改标签不需要重画；
   - 导出失败、字体缺失、画布溢出都有明确的处置路径与如实记录字段。
 - 未覆盖：自动布局在实体数 > 30 时需要人工指定 `rank`；PNG/PDF 导出依赖运行环境中的转换器。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。

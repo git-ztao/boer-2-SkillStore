@@ -1,1 +1,1 @@
-https://github.com/git-ztao/boer-2-SkillStore/05-graphical-abstract
+https://github.com/git-ztao/boer-2-SkillStore/tree/main/05-graphical-abstract

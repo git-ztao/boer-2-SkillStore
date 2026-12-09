@@ -32,3 +32,8 @@
 - [ ] 渲染器/字体/数据缺项等问题写入 `uncertainty`
 - [ ] `status` 与实际完成度一致
 - [ ] 未提交预制答案或冒充正式案例结果的示例
+
+## v2 增补核对项
+- [ ] `chart.svg` / `chart.png` / `chart.pdf` 三件齐备，`render_report.json` 记录了实际使用的渲染器与转换器
+- [ ] 转换器缺失时如实写 `unavailable`/`partial` 并给出可复现命令，没有伪造预览图
+- [ ] 若做了编辑：`edit_report.json` 中每条 op 都有 before/after，源版本文件仍保留可回退，且 `ledger` 的 `mismatch` 仍为 0

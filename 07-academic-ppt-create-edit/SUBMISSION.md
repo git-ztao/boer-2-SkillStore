@@ -28,3 +28,8 @@
   - 改一页只动 IR 一处并重跑，不牵连其他页与母版；
   - 环境缺 python-pptx / soffice 时不伪造产物，给出降级交付与可复现命令。
 - 未覆盖：换语言编辑只保证术语、单位、数值不变，不保证翻译文风；页数 > 30 需按"主线 + 备用页"分层组织。
+
+## v2 增补（导出兜底与源保留式编辑）
+- 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
+- 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。
