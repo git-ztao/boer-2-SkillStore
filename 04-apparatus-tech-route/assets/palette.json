@@ -1,0 +1,42 @@
+{
+  "_comment": "可复用视觉资产：色盲安全分类色板 + 语义色 + 版面预设。脚本在 IR 未显式给 style 时读取本文件。",
+  "categorical": [
+    "#0072B2",
+    "#D55E00",
+    "#009E73",
+    "#CC79A7",
+    "#E69F00",
+    "#56B4E9",
+    "#000000",
+    "#F0E442"
+  ],
+  "sequential_blue": [
+    "#DEEBF7",
+    "#9ECAE1",
+    "#4292C6",
+    "#08519C"
+  ],
+  "semantic": {
+    "activation": "#009E73",
+    "inhibition": "#D55E00",
+    "unknown": "#666666",
+    "highlight": "#E69F00",
+    "neutral": "#0072B2"
+  },
+  "line_width_pt": 0.75,
+  "font_size_pt": 8,
+  "font_family": "Arial, Helvetica, sans-serif",
+  "canvas_mm": {
+    "width": 180,
+    "height": 130
+  },
+  "export": {
+    "dpi": 600,
+    "formats": [
+      "SVG",
+      "PNG",
+      "PDF"
+    ]
+  },
+  "usage": "IR.style 显式给值时以 IR 为准；本文件只提供默认值，跨题可直接复用。"
+}

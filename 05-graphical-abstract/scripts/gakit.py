@@ -34,6 +34,21 @@ DEFAULT_LIMITS = {"headline_chars": 40, "point_chars": 60, "points_per_panel": 4
                   "entities_per_panel": 6, "key_numbers": 4}
 
 
+def _load_asset(name, default=None):
+    """读取 ../assets/<name>；缺失或损坏时回退默认值，保证脚本可独立运行。"""
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {} if default is None else default
+
+
+ASSET = _load_asset("palette.json")
+
+
 def load_json(p):
     with open(p, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -162,9 +177,9 @@ def validate(ir):
 # ---------------------------------------------------------------- render
 def layout(ir):
     style = ir.get("style") or {}
-    W = float(style.get("width_mm", 180)) * 96 / 25.4
-    H = float(style.get("height_mm", 110)) * 96 / 25.4
-    fp = float(style.get("font_size_pt", 8)) * 96 / 72
+    W = float(style.get("width_mm") or (ASSET.get("canvas_mm") or {}).get("width") or 180) * 96 / 25.4
+    H = float(style.get("height_mm") or (ASSET.get("canvas_mm") or {}).get("height") or 110) * 96 / 25.4
+    fp = float(style.get("font_size_pt") or ASSET.get("font_size_pt") or 8) * 96 / 72
     pad = 18
     panels = ir.get("panels") or []
     order = ir.get("reading_order") or [p["id"] for p in panels]
@@ -187,9 +202,9 @@ def layout(ir):
 def render_svg(ir, lay, path):
     W, H, fp = lay["W"], lay["H"], lay["fp"]
     style = ir.get("style") or {}
-    lw = float(style.get("line_width_pt", 0.75)) * 96 / 72
-    font = style.get("font_family", "Arial, Helvetica, sans-serif")
-    palette = style.get("palette") or OKABE_ITO
+    lw = float(style.get("line_width_pt") or ASSET.get("line_width_pt") or 0.75) * 96 / 72
+    font = style.get("font_family") or ASSET.get("font_family") or "Arial, Helvetica, sans-serif"
+    palette = style.get("palette") or ASSET.get("categorical") or OKABE_ITO
     panels = {p["id"]: p for p in (ir.get("panels") or [])}
     parts = [f'<?xml version="1.0" encoding="UTF-8"?>',
              f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}px" height="{H:.1f}px" viewBox="0 0 {W:.1f} {H:.1f}">',

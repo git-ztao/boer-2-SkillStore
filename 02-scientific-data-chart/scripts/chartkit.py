@@ -29,6 +29,21 @@ OKABE_ITO = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "
 ALLOWED_TYPES = ("bar", "line", "scatter", "box", "heatmap")
 
 
+def _load_asset(name, default=None):
+    """读取 ../assets/<name>；缺失或损坏时回退默认值，保证脚本可独立运行。"""
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {} if default is None else default
+
+
+ASSET = _load_asset("palette.json")
+
+
 def load_json(p):
     with open(p, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -224,9 +239,9 @@ def render_matplotlib(ir, outdir, dpi):
     from matplotlib import font_manager
 
     style = ir.get("style") or {}
-    figsize = (float(style.get("width_mm", 85)) / 25.4, float(style.get("height_mm", 60)) / 25.4)
+    figsize = (float(style.get("width_mm") or (ASSET.get("canvas_mm") or {}).get("width") or 85) / 25.4, float(style.get("height_mm") or (ASSET.get("canvas_mm") or {}).get("height") or 60) / 25.4)
     fig, ax = plt.subplots(figsize=figsize)
-    palette = style.get("palette") or OKABE_ITO
+    palette = style.get("palette") or ASSET.get("categorical") or OKABE_ITO
     ctype = ir.get("chart_type")
     cats = ir.get("categories") or []
     for i, s in enumerate(ir.get("series") or []):
@@ -279,11 +294,11 @@ def _esc(s):
 def render_stdlib_svg(ir, outdir):
     """无 matplotlib 时的后备渲染：支持 bar/line/scatter，输出可编辑 SVG。"""
     style = ir.get("style") or {}
-    W = float(style.get("width_mm", 85)) * 96 / 25.4
-    H = float(style.get("height_mm", 60)) * 96 / 25.4
-    fp = float(style.get("font_size_pt", 7)) * 96 / 72
+    W = float(style.get("width_mm") or (ASSET.get("canvas_mm") or {}).get("width") or 85) * 96 / 25.4
+    H = float(style.get("height_mm") or (ASSET.get("canvas_mm") or {}).get("height") or 60) * 96 / 25.4
+    fp = float(style.get("font_size_pt") or ASSET.get("font_size_pt") or 7) * 96 / 72
     pad_l, pad_r, pad_t, pad_b = 56, 16, 20, 44
-    palette = style.get("palette") or OKABE_ITO
+    palette = style.get("palette") or ASSET.get("categorical") or OKABE_ITO
     series = ir.get("series") or []
     cats = ir.get("categories") or []
     allv = [v for s in series for v in (s.get("values") or []) if v is not None]

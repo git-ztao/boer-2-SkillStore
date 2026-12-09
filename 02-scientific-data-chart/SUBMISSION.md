@@ -29,3 +29,9 @@
 ## v2 增补（导出兜底与源保留式编辑）
 - 渲染结束后自动用 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器补齐缺失的 `chart.png` / `chart.pdf`，并在 `render_report.json` 的 `export` 字段记录实际转换器。
 - 新增 `edit` 子命令：在既有 `chart.svg` 上做局部改写（`set_text` / `set_attr` / `delete` / `replace_text` / `append`），未触及的图元与样式逐字节保留，并输出 before/after 的 `edit_report.json`；数值改动必须回到 IR 重跑 `validate` + `ledger`。
+
+## P0 增补（增益证据 / 工具兜底 / 可复用资产）
+- `result.json` 新增 `gain_evidence`：用可核对数字说明本 Skill 拦下了哪些错误、修了哪些溢出/错配、来源覆盖率是多少。
+- 脚本导出不可用时，必须改用 `office-renderer` / `browser-automation` / `pdf-render-tool` 生成真实 PNG/PDF/逐页预览并落盘，禁止直接写 `unavailable` 收工。
+- 新增 `assets/`：色板与图元库（绘图题）或主题与版式映射（PPT 题），脚本在 IR 未指定样式时自动读取，跨题可整套复用。
+- **输出契约对齐**：`result.json` 根字段按平台 `output_contract` 输出（`case_id, status, editable_source, export_artifact, content_map, compliance_checks, exceptions`），并附 `gain_evidence`、`change_log`；导出后必须做像素自检并记录。

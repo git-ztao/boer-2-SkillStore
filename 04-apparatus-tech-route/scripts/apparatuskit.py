@@ -34,6 +34,21 @@ MARKER = '<marker id="m-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth
 OKABE_ITO = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
 
 
+def _load_asset(name, default=None):
+    """读取 ../assets/<name>；缺失或损坏时回退默认值，保证脚本可独立运行。"""
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {} if default is None else default
+
+
+ASSET = _load_asset("palette.json")
+
+
 def load_json(p):
     with open(p, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -196,9 +211,9 @@ def validate(ir):
 # ---------------------------------------------------------------- render
 def layout(ir):
     style = ir.get("style") or {}
-    W = float(style.get("width_mm", 180)) * 96 / 25.4
-    H = float(style.get("height_mm", 130)) * 96 / 25.4
-    fp = float(style.get("font_size_pt", 8)) * 96 / 72
+    W = float(style.get("width_mm") or (ASSET.get("canvas_mm") or {}).get("width") or 180) * 96 / 25.4
+    H = float(style.get("height_mm") or (ASSET.get("canvas_mm") or {}).get("height") or 130) * 96 / 25.4
+    fp = float(style.get("font_size_pt") or ASSET.get("font_size_pt") or 8) * 96 / 72
     pad = 20
     phases = ir.get("phases") or []
     units = ir.get("units") or []
@@ -209,7 +224,7 @@ def layout(ir):
     bands = {}
     for i, p in enumerate(phases):
         bands[p["id"]] = {"y": pad + 22 + band_h * i, "h": band_h, "label": p.get("name", p["id"]),
-                          "goal": p.get("goal", ""), "color": (style.get("palette") or OKABE_ITO)[i % len(OKABE_ITO)]}
+                          "goal": p.get("goal", ""), "color": (style.get("palette") or ASSET.get("categorical") or OKABE_ITO)[i % len(OKABE_ITO)]}
 
     # 部件按连接拓扑秩排 x
     rank = {u["id"]: 0 for u in units}
@@ -255,8 +270,8 @@ def layout(ir):
 def render_svg(ir, lay, path):
     W, H, fp = lay["W"], lay["H"], lay["fp"]
     style = ir.get("style") or {}
-    lw = float(style.get("line_width_pt", 0.75)) * 96 / 72
-    font = style.get("font_family", "Arial, Helvetica, sans-serif")
+    lw = float(style.get("line_width_pt") or ASSET.get("line_width_pt") or 0.75) * 96 / 72
+    font = style.get("font_family") or ASSET.get("font_family") or "Arial, Helvetica, sans-serif"
     boxes, bands = lay["boxes"], lay["bands"]
     parts = [f'<?xml version="1.0" encoding="UTF-8"?>',
              f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}px" height="{H:.1f}px" viewBox="0 0 {W:.1f} {H:.1f}">',

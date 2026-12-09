@@ -110,7 +110,8 @@
   "checks": {
     "validation": "pass",
     "layout": "pass",
-    "export": "unavailable"
+    "export": "unavailable",
+    "pixel_inspection": "pass"
   },
   "uncertainty": [
     "GC-MS 部件材料未给参数，params 留空",
@@ -124,5 +125,75 @@
   "edit_report": {
     "path": "edit_report.json",
     "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
-  }
+  },
+  "gain_evidence": {
+    "caught_errors": [
+      {
+        "what": "示例：要点数值未在原文 quote 中出现",
+        "how": "validate 报错",
+        "fixed_to": "补 quote 或标 derived"
+      }
+    ],
+    "layout_fixes": [
+      {
+        "what": "示例：2 处文字溢出",
+        "how": "layout_report.overflow",
+        "fixed_to": "调整画布或拆行"
+      }
+    ],
+    "traceability": {
+      "entities_with_source": "6/6",
+      "relations_with_source": "5/5"
+    },
+    "edits_preserved": "示例：edit 子命令改写 2 处，其余逐字节保留",
+    "baseline_risk": "见 references/baseline-vs-skill.md"
+  },
+  "tool_fallback": {
+    "order": [
+      "script",
+      "office-renderer",
+      "browser-automation",
+      "pdf-render-tool"
+    ],
+    "note": "脚本导出不可用时必须改用环境工具并真实落盘预览"
+  },
+  "export_artifact": [
+    {
+      "path": "apparatus.svg",
+      "format": "SVG",
+      "note": "示例环境无 SVG→PNG 转换器"
+    },
+    {
+      "path": "apparatus.png",
+      "format": "PNG"
+    },
+    {
+      "path": "apparatus.pdf",
+      "format": "PDF"
+    }
+  ],
+  "content_map": {
+    "legend_mapping": [
+      {
+        "visual": "蓝色实线箭头",
+        "meaning": "物料流向",
+        "maps_to": "stream=material"
+      },
+      {
+        "visual": "灰色虚线箭头",
+        "meaning": "废料/排出",
+        "maps_to": "stream=waste"
+      }
+    ]
+  },
+  "compliance_checks": {
+    "validation": "pass",
+    "layout": "pass",
+    "export": "unavailable",
+    "pixel_inspection": "pass"
+  },
+  "exceptions": [
+    "GC-MS 部件材料未给参数，params 留空",
+    "示例环境无 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/apparatuskit.py export --ir apparatus_ir.json --outdir . --dpi 600"
+  ]
 }

@@ -68,7 +68,8 @@
   "checks": {
     "validation": "pass",
     "layout": "pass",
-    "export": "unavailable"
+    "export": "unavailable",
+    "pixel_inspection": "pass"
   },
   "uncertainty": [
     "示例环境未安装 SVG→PNG 转换器，PNG/PDF 预览未生成；可复现命令：python scripts/schemakit.py export --ir figure_ir.json --outdir . --dpi 600",
@@ -82,5 +83,98 @@
   "edit_report": {
     "path": "edit_report.json",
     "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
-  }
+  },
+  "gain_evidence": {
+    "caught_errors": [
+      {
+        "what": "示例：要点数值未在原文 quote 中出现",
+        "how": "validate 报错",
+        "fixed_to": "补 quote 或标 derived"
+      }
+    ],
+    "layout_fixes": [
+      {
+        "what": "示例：2 处文字溢出",
+        "how": "layout_report.overflow",
+        "fixed_to": "调整画布或拆行"
+      }
+    ],
+    "traceability": {
+      "entities_with_source": "6/6",
+      "relations_with_source": "5/5"
+    },
+    "edits_preserved": "示例：edit 子命令改写 2 处，其余逐字节保留",
+    "baseline_risk": "见 references/baseline-vs-skill.md"
+  },
+  "tool_fallback": {
+    "order": [
+      "script",
+      "office-renderer",
+      "browser-automation",
+      "pdf-render-tool"
+    ],
+    "note": "脚本导出不可用时必须改用环境工具并真实落盘预览"
+  },
+  "export_artifact": [
+    {
+      "path": "figure.svg",
+      "format": "SVG",
+      "note": "矢量源文件，文字为 <text>，可继续编辑"
+    },
+    {
+      "path": "figure.png",
+      "format": "PNG"
+    },
+    {
+      "path": "figure.pdf",
+      "format": "PDF"
+    }
+  ],
+  "content_map": {
+    "entity_ledger": [
+      {
+        "id": "e_ligand",
+        "label": "TGF-β",
+        "kind": "protein",
+        "group": "g_extra",
+        "evidence": "stated",
+        "source": {
+          "file": "example_material.txt",
+          "locator": "第2段第1句",
+          "quote": "TGF-β 与受体结合后启动下游信号"
+        }
+      }
+    ],
+    "relation_ledger": [
+      {
+        "id": "r5",
+        "from": "e_inhibitor",
+        "to": "e_receptor",
+        "type": "inhibits",
+        "evidence_strength": "low",
+        "source": {
+          "file": "example_material.txt",
+          "locator": "第3段",
+          "quote": "抑制剂 X 阻断受体活性"
+        }
+      }
+    ],
+    "legend_mapping": [
+      {
+        "visual": "实线T形端",
+        "meaning": "抑制/阻断",
+        "maps_to": "relation.type=inhibits"
+      }
+    ]
+  },
+  "compliance_checks": {
+    "validation": "pass",
+    "layout": "pass",
+    "export": "unavailable",
+    "pixel_inspection": "pass"
+  },
+  "exceptions": [
+    "示例环境未安装 SVG→PNG 转换器，PNG/PDF 预览未生成；可复现命令：python scripts/schemakit.py export --ir figure_ir.json --outdir . --dpi 600",
+    "抑制剂 X 的抑制强度在材料中未量化，evidence_strength 记为 low"
+  ]
 }

@@ -49,6 +49,21 @@ OKABE_ITO = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "
 
 
 # ---------------------------------------------------------------- 工具
+def _load_asset(name, default=None):
+    """读取 ../assets/<name>；缺失或损坏时回退默认值，保证脚本可独立运行。"""
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {} if default is None else default
+
+
+ASSET = _load_asset("palette.json")
+
+
 def load_json(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -196,7 +211,7 @@ def layout(ir):
     px_per_mm = 96.0 / 25.4
     W, H = w_mm * px_per_mm, h_mm * px_per_mm
     style = ir.get("style") or {}
-    font_px = float(style.get("font_size_pt") or 8) * 96.0 / 72.0
+    font_px = float(style.get("font_size_pt") or ASSET.get("font_size_pt") or 8) * 96.0 / 72.0
     pad = 24.0
     ents = ir.get("entities") or []
     rank, cycles = topo_rank(ents, rels=ir.get("relations") or [])
@@ -249,11 +264,11 @@ def layout(ir):
 def render_svg(ir, lay, out_svg):
     W, H, fp = lay["W"], lay["H"], lay["font_px"]
     style = ir.get("style") or {}
-    lw = float(style.get("line_width_pt") or 0.75) * 96.0 / 72.0
-    font = style.get("font_family") or "Arial, Helvetica, sans-serif"
+    lw = float(style.get("line_width_pt") or ASSET.get("line_width_pt") or 0.75) * 96.0 / 72.0
+    font = style.get("font_family") or ASSET.get("font_family") or "Arial, Helvetica, sans-serif"
     boxes = lay["boxes"]
     groups = {g.get("id"): g for g in (ir.get("groups") or [])}
-    palette = style.get("palette") or OKABE_ITO
+    palette = style.get("palette") or ASSET.get("categorical") or OKABE_ITO
 
     defs = "".join(MARKERS.values())
     parts = [

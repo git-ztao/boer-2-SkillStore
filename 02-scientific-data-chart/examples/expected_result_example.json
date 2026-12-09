@@ -76,7 +76,8 @@
   "checks": {
     "validation": "pass",
     "glyph_mapping": "pass",
-    "export": "unavailable"
+    "export": "unavailable",
+    "pixel_inspection": "pass"
   },
   "uncertainty": [
     "示例环境未安装 matplotlib，PDF/PNG 未生成；可复现命令：python scripts/chartkit.py render --ir chart_ir.json --outdir . --dpi 600",
@@ -90,5 +91,63 @@
   "edit_report": {
     "path": "edit_report.json",
     "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
-  }
+  },
+  "gain_evidence": {
+    "caught_errors": [
+      {
+        "what": "示例：要点数值未在原文 quote 中出现",
+        "how": "validate 报错",
+        "fixed_to": "补 quote 或标 derived"
+      }
+    ],
+    "layout_fixes": [
+      {
+        "what": "示例：2 处文字溢出",
+        "how": "layout_report.overflow",
+        "fixed_to": "调整画布或拆行"
+      }
+    ],
+    "traceability": {
+      "entities_with_source": "6/6",
+      "relations_with_source": "5/5"
+    },
+    "edits_preserved": "示例：edit 子命令改写 2 处，其余逐字节保留",
+    "baseline_risk": "见 references/baseline-vs-skill.md"
+  },
+  "tool_fallback": {
+    "order": [
+      "script",
+      "office-renderer",
+      "browser-automation",
+      "pdf-render-tool"
+    ],
+    "note": "脚本导出不可用时必须改用环境工具并真实落盘预览"
+  },
+  "export_artifact": [
+    {
+      "path": "chart.svg",
+      "format": "SVG",
+      "vector": true,
+      "note": "示例环境无 matplotlib，由内置 SVG 渲染器生成"
+    },
+    {
+      "path": "chart.png",
+      "format": "PNG"
+    },
+    {
+      "path": "chart.pdf",
+      "format": "PDF"
+    }
+  ],
+  "content_map": {},
+  "compliance_checks": {
+    "validation": "pass",
+    "glyph_mapping": "pass",
+    "export": "unavailable",
+    "pixel_inspection": "pass"
+  },
+  "exceptions": [
+    "示例环境未安装 matplotlib，PDF/PNG 未生成；可复现命令：python scripts/chartkit.py render --ir chart_ir.json --outdir . --dpi 600",
+    "显著性标记仅为示意，正式案例必须来自材料中的检验结果"
+  ]
 }

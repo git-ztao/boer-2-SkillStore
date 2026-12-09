@@ -14,9 +14,9 @@
   3. **备注不复述页面**：备注与页面文字的字符相似度 > 0.85 判 error；
   4. **页数与时长匹配**：页数不得超过任务上限；按备注估算的讲述时长与设定时长明显不符时给 warning。
   另有主线完整性（缺问题/方法/结果/结论页）、图注缺失、重绘无数据来源等检查。
-- **构建与导出**：python-pptx 可用时生成含备注与图片的 `deck.pptx`；不可用时降级为 `deck.md` + `deck.html` 并在 `build_report.json` 写明原因，`result.json` 的 `status` 只能是 `partial`。导出用 soffice，缺失时如实记录并给出可复现命令。
+- **构建与导出**：python-pptx 可用时生成含备注与图片的 `presentation.pptx`；不可用时降级为 `presentation.md` + `presentation.html` 并在 `build_report.json` 写明原因，`result.json` 的 `status` 只能是 `partial`。导出用 soffice，缺失时如实记录并给出可复现命令。
 - **迭代**：`diff` 子命令比较两个版本 IR，输出逐页增删改字段，配合 `change_log` 支持回退与版本比对。
-- **输入输出**：输入 `case.json`/`task.md` 与论文；输出 `result.json`（含 `case_id` 与 `output_contract` 全部字段）、`deck.pptx`/`deck.md`、导出件与四份检查报告。
+- **输入输出**：输入 `case.json`/`task.md` 与论文；输出 `result.json`（含 `case_id` 与 `output_contract` 全部字段）、`presentation.pptx`/`presentation.md`、导出件与四份检查报告。
 
 ## 好效果
 
@@ -32,4 +32,10 @@
 ## v2 增补（导出兜底与源保留式编辑）
 - 导出链扩展为 cairosvg → inkscape → rsvg-convert → soffice → 无头浏览器，PNG 与 PDF 同时产出；PPT 侧为 soffice 转 PDF + pdftoppm/PyMuPDF 逐页 PNG 预览。
 - 新增 `edit` 子命令：在既有 SVG / pptx 上做局部改写，未触及的图层、版式、母版与格式逐字节保留，并输出 before/after 的 `edit_report.json`。
-- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `deck.fodp`。
+- PPT 构建改为真正按模板版式与占位符写入（`build_report.json` 逐页记录版式与占位符），python-pptx 缺失时降级为可编辑的 `presentation.fodp`。
+
+## P0 增补（增益证据 / 工具兜底 / 可复用资产）
+- `result.json` 新增 `gain_evidence`：用可核对数字说明本 Skill 拦下了哪些错误、修了哪些溢出/错配、来源覆盖率是多少。
+- 脚本导出不可用时，必须改用 `office-renderer` / `browser-automation` / `pdf-render-tool` 生成真实 PNG/PDF/逐页预览并落盘，禁止直接写 `unavailable` 收工。
+- 新增 `assets/`：色板与图元库（绘图题）或主题与版式映射（PPT 题），脚本在 IR 未指定样式时自动读取，跨题可整套复用。
+- **输出契约对齐**：`result.json` 根字段按平台 `output_contract` 输出（`case_id, status, editable_source, export_artifact, content_map, compliance_checks, exceptions`），并附 `gain_evidence`、`change_log`；导出后必须做像素自检并记录。

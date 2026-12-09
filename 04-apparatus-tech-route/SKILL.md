@@ -22,6 +22,7 @@ description: 从装置清单、工艺描述或方法段落生成实验装置图�
 - 自带 `scripts/apparatuskit.py`（仅标准库）：`validate / render / export / check / all`。
 - 环境工具以 `environment/resources.yaml` 为准。
 - 预算约 64 次模型请求 / 900 秒 / 单次 16384 token：先落盘再优化。
+- 运行时还须读取：`/input/artifacts/figure-workorder.json`（若存在）、材料与数据文件。**workorder 中的尺寸、dpi、格式、必含元素与编辑要求优先级高于本 Skill 默认值**；workorder 与材料冲突时按 workorder 执行并在 `exceptions` 说明。
 
 ## 3. 输出契约
 
@@ -29,23 +30,50 @@ description: 从装置清单、工艺描述或方法段落生成实验装置图�
 
 ```json
 {
-  "case_id": "...",
+  "case_id": "<来自 case.json>",
   "status": "complete | partial | failed",
-  "editable_source": {"path": "apparatus.svg", "format": "SVG",
-                      "layers": ["background","phases","connections","units","steps","legend"], "editable_text": true},
-  "exports": [{"path": "apparatus.png", "format": "PNG", "dpi": 600}],
-  "unit_ledger": [{"id":"u_reactor","name":"固定床反应器","kind":"reactor","phase":"p2",
-                   "params":{"温度":"300 ℃"},"source":{"file":"...","locator":"...","quote":"..."}}],
-  "connection_ledger": [{"id":"c3","from":"u_reactor","to":"u_cond","stream":"material",
-                         "from_port":"out","to_port":"in","source":{...}}],
-  "step_ledger": [{"no":3,"text":"...","unit_ids":["u_reactor"],"text_order":3,"terminal":false,"source":{...}}],
-  "phase_ledger": [{"id":"p2","name":"...","goal":"...","inputs":[],"outputs":[],"depends_on":["p1"]}],
-  "legend_mapping": [{"visual":"蓝色实线箭头","meaning":"物料流向","maps_to":"stream=material"}],
-  "checks": {"validation":"pass","layout":"pass","export":"pass|unavailable"},
-  "uncertainty": ["..."],
-  "change_log": ["v1: 依据材料生成 5 部件 5 连接 5 步骤 3 阶段"]
+  "editable_source": {"path": "apparatus.svg", "format": "SVG", "editable_text": true,
+                      "layers": ["background", "groups", "relations", "entities", "legend", "annotations"]},
+  "export_artifact": [
+    {"path": "apparatus.png", "format": "PNG", "dpi": 600, "size_px": [4252, 2835], "size_mm": [180, 120]},
+    {"path": "apparatus.pdf", "format": "PDF", "vector": true, "fonts_embedded": true}
+  ],
+  "content_map": {
+    "entity_ledger": [{"id": "e1", "label": "...", "source": {"file": "...", "locator": "...", "quote": "..."}, "evidence": "stated"}],
+    "relation_ledger": [{"id": "r1", "from": "e2", "to": "e1", "type": "inhibits", "source": {"file": "...", "locator": "..."}, "evidence_strength": "high"}],
+    "legend_mapping": [{"visual": "T形端", "meaning": "抑制", "maps_to": "relation.type=inhibits"}],
+    "data_mapping": [{"visual": "颜色深浅", "maps_to": "expression_level", "source": "表1"}]
+  },
+  "compliance_checks": {
+    "validation": "pass | fail",
+    "layout": "pass | warn",
+    "export": "pass | partial | unavailable",
+    "editable_text": true,
+    "pixel_inspection": "pass | fail",
+    "reports": ["validation_report.json", "layout_report.json", "export_report.json", "check_report.json"]
+  },
+  "exceptions": ["材料未说明 X 的方向，按 unknown 处理并用虚线+? 标注",
+                 "PDF 导出不可用：已尝试 cairosvg / inkscape / soffice / office-renderer，报错 ..."],
+  "gain_evidence": {"caught_errors": [], "layout_fixes": [],
+                    "traceability": {"entities_with_source": "6/6", "relations_with_source": "5/5"}},
+  "change_log": ["v1: 依据材料生成 6 实体 5 关系", "v2: 修正 r5 方向为 inhibits（依据第3段）"]
 }
 ```
+
+**字段对齐规则（必须执行）**
+- `case.json` 的 `output_contract` 若列出字段，**以它为准**：逐字段原样输出，字段名不得改写、不得用近义名替代、不得缺失。
+- 平台公开接口示例（`interface-example`）给出的字段集为：`case_id, status, editable_source, export_artifact, content_map, compliance_checks, exceptions`。本表与之一一对应，并额外补充 `gain_evidence`、`change_log`。
+- 原先的 `exports` / `previews` / `checks` / `uncertainty` 不再作为根字段：导出件写进 `export_artifact`，检查结果写进 `compliance_checks`，不确定性与失败原因写进 `exceptions`；台账类内容收进 `content_map`。
+
+### 3.1 必需产物与命名
+- 可编辑源：`apparatus.svg`（分层、文字保持 `<text>`、语义 id）+ `apparatus_ir.json`（可复跑）。
+- 导出件：`apparatus.png`（按 workorder 的 dpi/尺寸）+ `apparatus.pdf`（矢量）；缺一即 `compliance_checks.export = partial`。
+- 源保留式编辑：案例要求编辑时必须用 `edit` 子命令并产出 `edit_report.json`（改前/改后），不得整图重画。
+- 四份检查报告 + `result.json` 全部落在 `/app/output`。
+
+### 3.2 像素自检（必做）
+导出后必须**实际查看**渲染结果（用 `pdf-render-tool` / `office-renderer` / `browser-automation` 生成 PNG 后读图）：确认无缺字或字体回退、无空白与裁切、无元素重叠、无文字溢出、图例与图面一致。发现问题 → 改 IR/版式 → 重渲染 → 复看；把发现与修复写进 `compliance_checks.pixel_inspection` 与 `change_log`。**不得**只看报告不看图。
+
 
 同时交付：`apparatus.svg`、`apparatus_ir.json`、导出件、`validation_report.json`、`layout_report.json`、`export_report.json`、`check_report.json`。
 
@@ -156,3 +184,33 @@ python scripts/apparatuskit.py edit --svg /app/work/apparatus_v1.svg --ops /app/
 - 每次编辑**另存新文件**（`apparatus_v1.svg` → `apparatus.svg`），`edit_report.json` 记录每条 op 的 before/after 与未命中原因，便于回退与复核。
 - 编辑后必须重跑 `export` + `check`，确认 PNG/PDF 与 `editable_text` 仍正常。
 - 元素没有 `id` 时，先在源 SVG 里补 `id` 再编辑，不要靠坐标猜位置。
+
+## 10. 增益证据、环境工具兜底与可复用资产（P0）
+
+### 10.1 必须写 `gain_evidence`
+`result.json` 必须包含 `gain_evidence`，用**可核对的数字**说明本 Skill 相比"直接让基础 Agent 画"多做了什么：
+
+```json
+"gain_evidence": {
+  "caught_errors": [{"what": "要点数值 62% 未在原文 quote 中出现", "how": "validate 报错", "fixed_to": "补 quote 或标 derived"}],
+  "layout_fixes": [{"what": "3 处文字溢出", "how": "layout_report.overflow", "fixed_to": "调整画布/拆行"}],
+  "traceability": {"entities_with_source": "6/6", "relations_with_source": "5/5"},
+  "edits_preserved": "用 edit 子命令改写 2 处，其余图层逐字节保留",
+  "baseline_risk": "不校验时最易出现的 3 类错误见 references/baseline-vs-skill.md"
+}
+```
+没有可核对数字就不要编；确实没拦住问题就写 `"caught_errors": []` 并在 `uncertainty` 里说明。
+
+### 10.2 环境工具兜底（脚本不可用时必须执行）
+若 `export_report.json` 的 `status != ok`（或 `png` / `pdf` 缺一），**不要直接写 unavailable 收工**，按顺序改用环境提供的工具：
+1. `office-renderer`：把 `apparatus.svg` 渲染为 PNG 与 PDF；
+2. `browser-automation`：打开 SVG/HTML 截图作为 PNG 预览；
+3. `pdf-render-tool`：若已有 PDF，渲染为 PNG 预览。
+
+产物必须**真实落盘**到 `/app/output`，并把实际路径写进 `result.json` 的 `export_artifact`；只有这些工具也失败时，才如实写 `unavailable`，并记录尝试过的工具与报错。
+
+### 10.3 可复用资产
+- `assets/palette.json`：色盲安全分类色板 + 语义色 + 线宽/字号/字体/画布预设。IR 未显式给 `style.palette` / `line_width_pt` / `font_size_pt` / `font_family` / `width_mm` / `height_mm` 时，脚本自动读取该资产作为默认值。
+- `assets/glyph-library.md`：图元、箭头端点、线型与显著性标记语义库；改图或扩图时查用，保证同类图元全册一致。
+- 复用方式：换任务只改 IR 与 `assets/` 预设，不改脚本；跨题可直接整套拷贝 `assets/`。
+
