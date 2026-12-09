@@ -1,0 +1,59 @@
+{
+  "_comment": "示例输出（EXAMPLE ONLY）：仅示意 result.json 字段结构，内容为虚构示意模板与示意论文，非任何正式案例结果。",
+  "case_id": "EXAMPLE-CASE-000",
+  "status": "partial",
+  "template": {
+    "path": null,
+    "provided_by_case": true,
+    "note": "示例环境无模板文件，以版式结构声明代替；正式任务应填入 /input 下的模板路径",
+    "masters": 1,
+    "inherited": true,
+    "layouts": [
+      { "name": "title", "placeholders": ["title", "subtitle"] },
+      { "name": "section", "placeholders": ["title"] },
+      { "name": "single", "placeholders": ["title", "body"] },
+      { "name": "two-column", "placeholders": ["title", "body_left", "body_right"] },
+      { "name": "figure", "placeholders": ["title", "body", "picture", "caption"] }
+    ]
+  },
+  "style": {
+    "font_latin": "Arial", "font_cjk": "Microsoft YaHei",
+    "title_size_pt": 28, "body_size_pt": 18, "caption_size_pt": 12,
+    "palette": ["#1F3864", "#2E75B6", "#7F7F7F"],
+    "footer_text": "组会汇报 · 示例",
+    "page_number_rule": "除封面外连续编号"
+  },
+  "slide_ledger": [
+    { "id": "S4", "role": "result", "layout": "figure",
+      "claim": "容量保持率由 62% 提升至 91%",
+      "placeholders": { "title": "容量保持率由 62% 提升至 91%",
+                        "body": ["改性后容量保持率由 62% 提升至 91%"],
+                        "picture": "Fig. 2", "caption": "图2 循环性能曲线" },
+      "master_inherited": true, "footer": "组会汇报 · 示例", "page_number": 4,
+      "bullets": [
+        { "text": "改性后容量保持率由 62% 提升至 91%",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } }
+      ],
+      "figure": { "ref": "Fig. 2", "caption": "图2 循环性能曲线", "redraw": true,
+                  "redraw_source": "论文表1 循环性能数据", "aspect_locked": true, "fit": "contain" },
+      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } }
+  ],
+  "consistency": {
+    "fonts": "uniform", "sizes": "uniform", "palette": "uniform",
+    "footers": "uniform", "page_numbers": "uniform",
+    "aspect_locked": true, "caption_style": "uniform"
+  },
+  "editable_deck": { "path": null, "slides": 7, "template": null, "notes": true,
+                     "note": "示例环境无 python-pptx，交付 deck.md + deck.html；可复现命令见 build_report.json" },
+  "exports": [],
+  "checks": { "validation": "pass", "build": "fallback", "export": "unavailable" },
+  "uncertainty": [
+    "示例环境未提供模板文件，版式适配以结构声明演示；正式任务需以真实模板校验版式名与占位符",
+    "论文图 2 为位图且未提供图片文件，按表1数据重绘后需人工替换为等比缩放的原图",
+    "示例环境无 python-pptx 与 soffice，未生成 pptx 与 PDF，未做渲染一致性核对"
+  ],
+  "change_log": [
+    "v1: 读模板版式清单（title/section/single/two-column/figure），7 页全部映射到模板版式",
+    "v1: 统一字体、字号、配色、页脚与页码规则，图片一律等比缩放"
+  ]
+}

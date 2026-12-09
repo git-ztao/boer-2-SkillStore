@@ -1,0 +1,53 @@
+{
+  "_comment": "示例输入（EXAMPLE ONLY）：仅用于说明 figure_ir.json 的字段与调用方式，不是任何正式案例的材料或答案。",
+  "ir_version": "1.0",
+  "case_id": "EXAMPLE-CASE-000",
+  "title": "示例：TGF-β/Smad 通路示意（示意数据，非真实文献结论）",
+  "canvas": { "width_mm": 180, "height_mm": 120, "dpi": 600 },
+  "style": {
+    "font_family": "Arial, Helvetica, sans-serif",
+    "font_size_pt": 8,
+    "line_width_pt": 0.75,
+    "palette": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+  },
+  "groups": [
+    { "id": "g_extra", "label": "细胞外", "kind": "compartment" },
+    { "id": "g_cyto", "label": "细胞质", "kind": "compartment" },
+    { "id": "g_nuc", "label": "细胞核", "kind": "compartment" }
+  ],
+  "entities": [
+    { "id": "e_ligand", "label": "TGF-β", "kind": "protein", "group": "g_extra", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第2段第1句", "quote": "TGF-β 与受体结合后启动下游信号" } },
+    { "id": "e_receptor", "label": "TβRII", "kind": "receptor", "group": "g_cyto", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第2段第1句", "quote": "TGF-β 与受体 TβRII 结合" } },
+    { "id": "e_smad", "label": "Smad2/3", "kind": "protein", "group": "g_cyto", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第2段第2句", "quote": "受体磷酸化 Smad2/3" } },
+    { "id": "e_complex", "label": "Smad2/3–Smad4", "kind": "complex", "group": "g_nuc", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第2段第3句", "quote": "与 Smad4 形成复合物后入核" } },
+    { "id": "e_target", "label": "靶基因转录", "kind": "process", "group": "g_nuc", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第2段第4句", "quote": "复合物促进靶基因转录" } },
+    { "id": "e_inhibitor", "label": "抑制剂 X", "kind": "compound", "group": "g_cyto", "evidence": "inferred",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "抑制剂 X 阻断受体活性（材料原话）" } }
+  ],
+  "relations": [
+    { "id": "r1", "from": "e_ligand", "to": "e_receptor", "type": "binds", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第2段第1句", "quote": "TGF-β 与受体 TβRII 结合" } },
+    { "id": "r2", "from": "e_receptor", "to": "e_smad", "type": "modifies", "label": "磷酸化", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第2段第2句", "quote": "受体磷酸化 Smad2/3" } },
+    { "id": "r3", "from": "e_smad", "to": "e_complex", "type": "converts", "evidence_strength": "medium",
+      "source": { "file": "example_material.txt", "locator": "第2段第3句", "quote": "与 Smad4 形成复合物后入核" } },
+    { "id": "r4", "from": "e_complex", "to": "e_target", "type": "activates", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第2段第4句", "quote": "复合物促进靶基因转录" } },
+    { "id": "r5", "from": "e_inhibitor", "to": "e_receptor", "type": "inhibits", "evidence_strength": "low",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "抑制剂 X 阻断受体活性" } }
+  ],
+  "legend": [
+    { "id": "l1", "visual": "实线箭头", "meaning": "激活/促进", "maps_to": "relation.type=activates" },
+    { "id": "l2", "visual": "实线T形端", "meaning": "抑制/阻断", "maps_to": "relation.type=inhibits" },
+    { "id": "l3", "visual": "虚线圆端", "meaning": "结合", "maps_to": "relation.type=binds" },
+    { "id": "l4", "visual": "实线菱形端", "meaning": "修饰", "maps_to": "relation.type=modifies" },
+    { "id": "l5", "visual": "实线箭头", "meaning": "转化/生成", "maps_to": "relation.type=converts" }
+  ],
+  "panels": [{ "id": "A", "title": "TGF-β/Smad 信号通路示意" }],
+  "source_note": "示例图：所有实体与关系均来自 example_material.txt（示意材料），非正式案例结果。"
+}

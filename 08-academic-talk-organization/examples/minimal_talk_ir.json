@@ -1,0 +1,164 @@
+{
+  "_comment": "示例输入（EXAMPLE ONLY）：示意汇报组织型 deck_ir.json 的字段与调用方式，内容为虚构示意论文，不是任何正式案例的材料或答案。",
+  "ir_version": "1.0",
+  "case_id": "EXAMPLE-CASE-000",
+  "meta": {
+    "title": "示例：界面钝化提升循环寿命（评审汇报）",
+    "audience": "项目评审专家：熟悉材料体系但不熟悉本工艺，关注结论强度与边界",
+    "goal": "让评审确认钝化方案可行，并接受“容量保持率提升但缺少梯度对照”这一结论强度",
+    "duration_min": 12,
+    "slide_limit": 12,
+    "qa_min": 3,
+    "language": "zh",
+    "template": { "path": null, "provided_by_case": false, "layouts": [] }
+  },
+  "style": { "font_latin": "Arial", "font_cjk": "Microsoft YaHei", "title_size_pt": 28, "body_size_pt": 18 },
+  "talk_plan": {
+    "goal": "让评审确认钝化方案可行，并接受结论强度",
+    "audience_profile": { "who": "项目评审专家", "knows": "材料体系与常规改性路线", "lacks": "本工艺细节与厚度条件", "attention_span_min": 10 },
+    "duration_min": 12,
+    "planned_slides": 11,
+    "qa_min": 3,
+    "narrative_order": ["问题", "方法", "结果", "局限", "结论", "问答"]
+  },
+  "figures": [
+    { "ref": "Fig. 1", "type": "figure", "caption": "图1 材料制备流程示意", "locator": "论文第3页图1",
+      "path": null, "extractable": false, "data_available": false },
+    { "ref": "Fig. 2", "type": "figure", "caption": "图2 循环性能曲线", "locator": "论文第5页图2",
+      "path": null, "extractable": false, "data_available": true }
+  ],
+  "slides": [
+    { "id": "S1", "role": "title", "layout": "title",
+      "claim": "界面钝化提升某材料循环寿命",
+      "evidence_strength": "none",
+      "bullets": [{ "text": "汇报人：示例作者；场合：项目评审汇报",
+                    "source": { "file": "example_paper.pdf", "locator": "封面", "quote": "汇报人：示例作者" } }],
+      "notes": "开场用一句话给出结论与证据强度，不要念标题：先说我们做了什么、拿到了什么结果、结论的边界在哪里，评审通常在这一页决定听多细。随后直接进入背景，不做冗长自我介绍。",
+      "source": { "file": "example_paper.pdf", "locator": "标题页", "quote": "界面钝化提升某材料循环寿命" } },
+    { "id": "S2", "role": "background", "layout": "two-column",
+      "claim": "界面缺陷是该材料循环寿命的主要瓶颈",
+      "evidence_strength": "background",
+      "bullets": [
+        { "text": "循环过程中界面副反应持续消耗活性锂",
+          "source": { "file": "example_paper.pdf", "locator": "第1页第1段", "quote": "循环过程中界面副反应持续消耗活性锂" } },
+        { "text": "已有工作多采用包覆改性但厚度难以控制",
+          "source": { "file": "example_paper.pdf", "locator": "第1页第2段", "quote": "已有工作多采用包覆改性但厚度难以控制" } }
+      ],
+      "notes": "这一页只铺垫共识，不下结论。评审熟悉体系，所以背景压到两句以内；重点是让下一页的问题显得自然：如果厚度可控，寿命能不能延长。如果被问文献依据，回答背景来自论文引言所引工作，并说明本工作与它们的差别在于厚度可控。背景页不要展开机理细节，否则会挤占结果页的讲述时间。",
+      "source": { "file": "example_paper.pdf", "locator": "第1页", "quote": "界面副反应持续消耗活性锂" } },
+    { "id": "S3", "role": "question", "layout": "single",
+      "claim": "钝化层能否在不牺牲容量的前提下延长寿命",
+      "evidence_strength": "none",
+      "bullets": [
+        { "text": "需要同时回答寿命提升与容量损失两个问题",
+          "source": { "file": "example_paper.pdf", "locator": "第1页第3段", "quote": "需要同时回答寿命提升与容量损失两个问题" } }
+      ],
+      "notes": "把研究问题说成可证伪的一句话，评审最关心的是问题是否值得做。这里不要提前给结论，只说明判据：看容量保持率与倍率性能两项。这一页讲完就可以进入方法，控制在四十秒以内。如果评审在此时追问创新点，回答差别在于厚度可控，而不是首次提出钝化思路，这一点要说清楚，避免被认为是老路重走。",
+      "source": { "file": "example_paper.pdf", "locator": "第1页第3段", "quote": "需要同时回答寿命提升与容量损失两个问题" } },
+    { "id": "S4", "role": "method", "layout": "two-column",
+      "claim": "溶胶-凝胶法在表面形成 5 nm 钝化层",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "采用溶胶-凝胶法引入钝化层",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第1段", "quote": "采用溶胶-凝胶法引入钝化层" } },
+        { "text": "钝化层厚度控制在 5 nm",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第2段", "quote": "钝化层厚度控制在 5 nm" } },
+        { "text": "前驱体浓度与陈化时间按论文条件执行",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第3段", "quote": "前驱体浓度与陈化时间按论文条件执行" } }
+      ],
+      "evidence": [{ "type": "figure", "ref": "Fig. 1", "locator": "论文第3页图1" }],
+      "notes": "面向评审要强调可控性，而不是工艺细节：厚度能稳定控制在 5 nm 是本工作的差别点。被追问具体前驱体配比时，直接说按论文条件执行，并指向备用页里的工艺参数页；不要现场编造未给出的数值。",
+      "source": { "file": "example_paper.pdf", "locator": "第2页", "quote": "溶胶-凝胶法引入钝化层" } },
+    { "id": "S5", "role": "result", "layout": "figure",
+      "claim": "容量保持率由 62% 提升至 91%",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "改性后容量保持率由 62% 提升至 91%",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } }
+      ],
+      "evidence": [{ "type": "figure", "ref": "Fig. 2", "locator": "论文第5页图2" }],
+      "figure": { "ref": "Fig. 2", "caption": "图2 循环性能曲线", "redraw": true,
+                  "redraw_source": "论文表1 循环性能数据", "path": null },
+      "notes": "这是全篇最关键的一页，讲完停一下让评审看曲线走势。措辞用提示而不是证实：材料未给出每组样本量与显著性检验，所以结论强度只能到中等。被问样本量时明确承认这是局限，不要含糊带过。",
+      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } },
+    { "id": "S6", "role": "result", "layout": "single",
+      "claim": "倍率性能未见明显衰减",
+      "evidence_strength": "weak",
+      "bullets": [
+        { "text": "倍率性能未见明显衰减",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第2段", "quote": "倍率性能未见明显衰减" } }
+      ],
+      "notes": "这一页用来回应评审最担心的代价问题：钝化层是否牺牲容量与倍率。要主动说明这是目测结论，材料没有给统计检验，因此强度标为弱。如果被追问具体倍率数值，指向备用页的对比口径。不要把目测说成定量结论，一旦被追问显著性就会失去可信度，这一页宁可讲得保守一些。",
+      "source": { "file": "example_paper.pdf", "locator": "第4页第2段", "quote": "倍率性能未见明显衰减" } },
+    { "id": "S7", "role": "limitation", "layout": "single",
+      "claim": "未做厚度梯度与样本量说明",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "未做厚度梯度对比",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } },
+        { "text": "材料未给出每组样本量",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第3段", "quote": "材料未给出每组样本量" } }
+      ],
+      "notes": "主动讲局限比被问出来更好。这一页要清楚说明两点：没有厚度梯度，所以无法给出最优厚度；没有样本量，所以不能声称统计显著。讲完顺手给出下一步计划，让评审看到边界是可补的：补厚度梯度与重复实验，并补做界面成分表征来支撑机制解释。语气要平实，不要把局限讲成谦虚表演。",
+      "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } },
+    { "id": "S8", "role": "conclusion", "layout": "single",
+      "claim": "界面钝化可推广到同类材料体系",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "界面钝化路线可推广到同类材料体系",
+          "source": { "file": "example_paper.pdf", "locator": "第5页第1段", "quote": "界面钝化路线可推广到同类材料体系" } },
+        { "text": "推广前提是厚度可控且容量不损失",
+          "source": { "file": "example_paper.pdf", "locator": "第5页第2段", "quote": "推广前提是厚度可控且容量不损失" } }
+      ],
+      "notes": "结论要回到问题页的两个判据：寿命提升、容量未明显损失。推广性只说到同类体系，并且带上前提条件，避免被评审抓住过度外推。讲完留一句话进入问答，说明备用页覆盖了工艺与对比两类追问。",
+      "source": { "file": "example_paper.pdf", "locator": "第5页", "quote": "界面钝化路线可推广到同类材料体系" } },
+    { "id": "S9", "role": "qa", "layout": "single",
+      "claim": "问答与备用页索引",
+      "evidence_strength": "none",
+      "bullets": [
+        { "text": "备用页（工艺）：工艺参数与厚度条件",
+          "source": { "file": "example_paper.pdf", "locator": "第2页", "quote": "前驱体浓度与陈化时间按论文条件执行" } },
+        { "text": "备用页（对比）：与基线体系的对比口径",
+          "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } }
+      ],
+      "notes": "问答页只做索引，不要把答案全放上来。开场先主动说明两类问题已经备好页：工艺细节与对比口径，请评审直接提问。回答时先给结论再给依据，遇到材料没有的数据要明确说没有，并说明补做计划。预留问答时间不要被正片吃掉，这一页停留时间由提问决定。",
+      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } },
+    { "id": "B1", "role": "backup", "layout": "single",
+      "claim": "工艺参数与厚度条件",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "钝化层厚度控制在 5 nm",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第2段", "quote": "钝化层厚度控制在 5 nm" } },
+        { "text": "前驱体浓度与陈化时间按论文条件执行",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第3段", "quote": "前驱体浓度与陈化时间按论文条件执行" } }
+      ],
+      "notes": "被问工艺细节时翻到这一页。要点是强调厚度可控且条件公开可复现；如果被问为什么选 5 nm，坦诚说明材料未做梯度对比，这是下一步工作，不要给出没有依据的最优性解释。",
+      "source": { "file": "example_paper.pdf", "locator": "第2页", "quote": "钝化层厚度控制在 5 nm" } },
+    { "id": "B2", "role": "backup", "layout": "single",
+      "claim": "与基线体系的对比口径",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "容量保持率由 62% 提升至 91%",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } },
+        { "text": "材料未给出每组样本量",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第3段", "quote": "材料未给出每组样本量" } }
+      ],
+      "notes": "被问与基线怎么比时用这一页。先说清口径一致：同一循环条件下比较容量保持率。再主动说明材料未给每组样本量，因此不能做统计显著性声明，只能作为提示性结果，避免评审追问时被动。",
+      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } }
+  ],
+  "qa": [
+    { "category": "mechanism", "question": "钝化层为什么能提升循环寿命？机制是什么？",
+      "answer_points": ["钝化层抑制界面副反应，减少活性锂消耗", "材料未给出直接的界面成分证据，机制为推断"],
+      "backup_slide": "B1" },
+    { "category": "data", "question": "每组样本量是多少？有没有显著性检验？",
+      "answer_points": ["材料未给出每组样本量与显著性检验", "因此结论强度标为中等，作为提示性结果"],
+      "backup_slide": "B2" },
+    { "category": "control", "question": "与未改性基线相比，测试条件是否一致？",
+      "answer_points": ["同一循环条件下比较容量保持率", "倍率性能为目测结论，未给统计检验"],
+      "backup_slide": "B2" },
+    { "category": "limitation", "question": "为什么只做 5 nm？有没有做厚度梯度？",
+      "answer_points": ["材料未做厚度梯度对比，无法给出最优厚度", "厚度梯度对比是下一步工作"],
+      "backup_slide": "B1" }
+  ],
+  "source_note": "示例：所有主张与数值均来自 example_paper.pdf（示意论文），非正式案例结果。"
+}

@@ -1,0 +1,59 @@
+{
+  "_comment": "示例输入（EXAMPLE ONLY）：示意 ga_ir.json 的字段与调用方式，内容为虚构示意研究，不是任何正式案例的材料或答案。",
+  "ir_version": "1.0",
+  "case_id": "EXAMPLE-CASE-000",
+  "title": "示例：某材料改性研究图形摘要（示意）",
+  "style": { "width_mm": 180, "height_mm": 110, "font_size_pt": 8, "line_width_pt": 0.75,
+             "palette": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"] },
+  "panels": [
+    { "id": "A", "role": "question", "headline": "界面缺陷限制了该材料的循环寿命",
+      "points": [
+        { "text": "循环 100 次后容量保持率下降明显", "source": { "file": "example_material.txt", "locator": "第1段", "quote": "循环 100 次后容量保持率下降明显" } }
+      ],
+      "entities": [
+        { "label": "原始材料", "source": { "file": "example_material.txt", "locator": "第1段", "quote": "原始材料" } },
+        { "label": "界面缺陷", "source": { "file": "example_material.txt", "locator": "第1段", "quote": "界面缺陷" } }
+      ],
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "界面缺陷限制循环寿命" } },
+    { "id": "B", "role": "method", "headline": "引入表面钝化层",
+      "points": [
+        { "text": "溶胶-凝胶法在表面形成钝化层", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "采用溶胶-凝胶法在表面形成钝化层" } },
+        { "text": "钝化层厚度控制在 5 nm", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "钝化层厚度控制在 5 nm" } }
+      ],
+      "entities": [
+        { "label": "溶胶-凝胶", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "溶胶-凝胶法" } },
+        { "label": "钝化层", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "钝化层" } }
+      ],
+      "encoding": { "channel": "thickness", "meaning": "钝化层厚度" },
+      "source": { "file": "example_material.txt", "locator": "第2段", "quote": "溶胶-凝胶法形成钝化层" } },
+    { "id": "C", "role": "result", "headline": "循环稳定性显著提升",
+      "points": [
+        { "text": "容量保持率由 62% 提升至 91%", "source": { "file": "example_material.txt", "locator": "第3段", "quote": "容量保持率由 62% 提升至 91%" } }
+      ],
+      "entities": [
+        { "label": "改性前", "source": { "file": "example_material.txt", "locator": "第3段", "quote": "改性前 62%" } },
+        { "label": "改性后", "source": { "file": "example_material.txt", "locator": "第3段", "quote": "改性后 91%" } }
+      ],
+      "encoding": { "channel": "bar_length", "meaning": "容量保持率" },
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "容量保持率由 62% 提升至 91%" } },
+    { "id": "D", "role": "conclusion", "headline": "钝化界面是提升寿命的有效路径",
+      "points": [
+        { "text": "界面钝化可推广到同类材料体系", "source": { "file": "example_material.txt", "locator": "第4段", "quote": "界面钝化可推广到同类材料体系" } }
+      ],
+      "entities": [],
+      "source": { "file": "example_material.txt", "locator": "第4段", "quote": "界面钝化可推广到同类材料体系" } }
+  ],
+  "reading_order": ["A", "B", "C", "D"],
+  "key_numbers": [
+    { "value": "91%", "unit": "%", "label": "容量保持率", "source": { "file": "example_material.txt", "locator": "第3段", "quote": "容量保持率由 62% 提升至 91%" } },
+    { "value": "5", "unit": "nm", "label": "钝化层厚度", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "钝化层厚度控制在 5 nm" } }
+  ],
+  "legend": [
+    { "id": "l1", "channel": "bar_length", "visual": "条形长度", "meaning": "容量保持率" },
+    { "id": "l2", "channel": "thickness", "visual": "线宽", "meaning": "钝化层厚度" }
+  ],
+  "caption_only": ["具体循环次数与倍率条件"],
+  "conclusion": { "text": "界面钝化可推广到同类材料体系",
+                  "source": { "file": "example_material.txt", "locator": "第4段", "quote": "界面钝化可推广到同类材料体系" } },
+  "source_note": "示例图：所有要点与数值均来自 example_material.txt（示意材料），非正式案例结果。"
+}

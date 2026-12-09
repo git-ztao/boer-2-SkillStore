@@ -1,0 +1,67 @@
+{
+  "_comment": "示例输出（EXAMPLE ONLY）：仅示意 result.json 字段结构，内容为虚构示意论文，非任何正式案例结果。",
+  "case_id": "EXAMPLE-CASE-000",
+  "status": "partial",
+  "talk_plan": {
+    "goal": "让评审确认钝化方案可行，并接受“容量保持率提升但缺少梯度对照”这一结论强度",
+    "audience": {
+      "profile": "项目评审专家：熟悉材料体系但不熟悉本工艺，关注结论强度与边界",
+      "prior_knowledge": "熟悉材料体系与常规改性路线；不了解本工艺细节与厚度条件",
+      "attention_span_min": 10
+    },
+    "duration_min": 12,
+    "slide_limit": 12,
+    "planned_slides": 11,
+    "qa_min": 3,
+    "narrative_order": ["问题", "方法", "结果", "局限", "结论", "问答"],
+    "estimated_speaking_min": 8.03
+  },
+  "slide_ledger": [
+    { "id": "S5", "role": "result", "claim": "容量保持率由 62% 提升至 91%",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "改性后容量保持率由 62% 提升至 91%",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第1段", "quote": "容量保持率由 62% 提升至 91%" } }
+      ],
+      "evidence": [{ "type": "figure", "ref": "Fig. 2", "locator": "论文第5页图2" }],
+      "notes": "这是全篇最关键的一页，讲完停一下让评审看曲线走势；措辞用提示而不是证实。",
+      "source": { "file": "example_paper.pdf", "locator": "第4页", "quote": "容量保持率由 62% 提升至 91%" } },
+    { "id": "S7", "role": "limitation", "claim": "未做厚度梯度与样本量说明",
+      "evidence_strength": "moderate",
+      "bullets": [
+        { "text": "未做厚度梯度对比",
+          "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } },
+        { "text": "材料未给出每组样本量",
+          "source": { "file": "example_paper.pdf", "locator": "第4页第3段", "quote": "材料未给出每组样本量" } }
+      ],
+      "notes": "主动讲局限：没有厚度梯度所以给不出最优厚度，没有样本量所以不能声称统计显著。",
+      "source": { "file": "example_paper.pdf", "locator": "第2页第4段", "quote": "未做厚度梯度对比" } }
+  ],
+  "qa": [
+    { "category": "mechanism", "question": "钝化层为什么能提升循环寿命？机制是什么？",
+      "answer_points": ["钝化层抑制界面副反应，减少活性锂消耗", "材料未给出直接的界面成分证据，机制为推断"],
+      "backup_slide": "B1" },
+    { "category": "data", "question": "每组样本量是多少？有没有显著性检验？",
+      "answer_points": ["材料未给出每组样本量与显著性检验", "因此结论强度标为中等，作为提示性结果"],
+      "backup_slide": "B2" },
+    { "category": "control", "question": "与未改性基线相比，测试条件是否一致？",
+      "answer_points": ["同一循环条件下比较容量保持率", "倍率性能为目测结论，未给统计检验"],
+      "backup_slide": "B2" },
+    { "category": "limitation", "question": "为什么只做 5 nm？有没有做厚度梯度？",
+      "answer_points": ["材料未做厚度梯度对比，无法给出最优厚度", "厚度梯度对比是下一步工作"],
+      "backup_slide": "B1" }
+  ],
+  "editable_deck": { "path": null, "slides": 11, "template": null, "notes": true,
+                     "note": "示例环境无 python-pptx，交付 deck.md + deck.html；可复现命令见 build_report.json" },
+  "exports": [],
+  "checks": { "validation": "pass", "build": "fallback", "export": "unavailable" },
+  "uncertainty": [
+    "材料未给出每组样本量与显著性检验，相关结论强度标为 moderate/weak",
+    "论文图 1/图 2 未能提取为图片文件，图 2 按表1数据重绘，需人工替换",
+    "示例环境无 python-pptx 与 soffice，未生成 pptx 与 PDF"
+  ],
+  "change_log": [
+    "v1: 按 12 分钟预算规划 9 页正片 + 2 页备用，叙事顺序为问题→方法→结果→局限→结论→问答",
+    "v1: 为每页标注 evidence_strength，并把样本量缺失同步写入局限页与 qa"
+  ]
+}

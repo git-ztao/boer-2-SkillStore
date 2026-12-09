@@ -1,0 +1,59 @@
+{
+  "_comment": "示例输入（EXAMPLE ONLY）：示意 pathway_ir.json 的字段与调用方式，内容为虚构示意机制，不是任何正式案例的材料或答案。",
+  "ir_version": "1.0",
+  "case_id": "EXAMPLE-CASE-000",
+  "title": "示例：某受体信号通路（示意机制，非真实文献结论）",
+  "style": { "width_mm": 180, "height_mm": 130, "font_size_pt": 8, "line_width_pt": 0.75,
+             "palette": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"] },
+  "compartments": [
+    { "id": "c_extra", "label": "细胞外", "kind": "extracellular" },
+    { "id": "c_mem", "label": "细胞膜", "kind": "membrane", "membrane": true },
+    { "id": "c_cyto", "label": "细胞质", "kind": "cytoplasm" },
+    { "id": "c_nuc", "label": "细胞核", "kind": "nucleus" }
+  ],
+  "entities": [
+    { "id": "e_lig", "symbol": "LIGAND-A", "label": "Ligand A", "kind": "ligand", "species": "Homo sapiens",
+      "compartment": "c_extra", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "Ligand A 与跨膜受体结合" } },
+    { "id": "e_rec", "symbol": "REC-A", "label": "Receptor A", "kind": "receptor", "species": "Homo sapiens",
+      "compartment": "c_mem", "transmembrane": true, "evidence": "stated",
+      "aliases": [{ "name": "REC-alpha", "source": "材料中的旧名" }],
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "Ligand A 与跨膜受体 Receptor A 结合" } },
+    { "id": "e_kin", "symbol": "KINASE-B", "label": "Kinase B", "kind": "protein", "species": "Homo sapiens",
+      "compartment": "c_cyto", "evidence": "stated", "data_value": 2.4,
+      "source": { "file": "example_material.txt", "locator": "第2段", "quote": "Kinase B 被磷酸化后活性升高" } },
+    { "id": "e_tf", "symbol": "TF-C", "label": "TF C", "kind": "protein", "species": "Homo sapiens",
+      "compartment": "c_nuc", "evidence": "stated", "data_value": 0.6,
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "TF C 入核后促进靶基因转录" } },
+    { "id": "e_gene", "symbol": "TARGET-D", "label": "Target D", "kind": "gene", "species": "Homo sapiens",
+      "compartment": "c_nuc", "evidence": "stated",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "促进靶基因 Target D 转录" } },
+    { "id": "e_inh", "symbol": "INHIB-E", "label": "Inhibitor E", "kind": "small_molecule", "species": "chemical",
+      "compartment": "c_cyto", "evidence": "inferred",
+      "source": { "file": "example_material.txt", "locator": "第4段", "quote": "Inhibitor E 抑制 Kinase B 活性" } }
+  ],
+  "relations": [
+    { "id": "r1", "from": "e_lig", "to": "e_rec", "type": "binds", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "Ligand A 与跨膜受体结合" } },
+    { "id": "r2", "from": "e_rec", "to": "e_kin", "type": "phosphorylates", "label": "磷酸化", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第2段", "quote": "受体使 Kinase B 磷酸化" } },
+    { "id": "r3", "from": "e_kin", "to": "e_tf", "type": "activates", "evidence_strength": "medium",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "Kinase B 促进 TF C 入核" } },
+    { "id": "r4", "from": "e_tf", "to": "e_gene", "type": "transcribes", "evidence_strength": "high",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "TF C 促进靶基因 Target D 转录" } },
+    { "id": "r5", "from": "e_inh", "to": "e_kin", "type": "inhibits", "evidence_strength": "low",
+      "source": { "file": "example_material.txt", "locator": "第4段", "quote": "Inhibitor E 抑制 Kinase B 活性" } }
+  ],
+  "encoding": {
+    "channel": "color", "type": "continuous", "meaning": "相对表达量（log2FC，示意）",
+    "bins": [0.0, 3.0], "source": "example_table.csv（示意数据）"
+  },
+  "legend": [
+    { "id": "l1", "visual": "实线箭头", "meaning": "激活", "maps_to": "relation.type=activates" },
+    { "id": "l2", "visual": "实线T形端", "meaning": "抑制", "maps_to": "relation.type=inhibits" },
+    { "id": "l3", "visual": "虚线圆端", "meaning": "结合", "maps_to": "relation.type=binds" },
+    { "id": "l4", "visual": "实线菱形端", "meaning": "磷酸化", "maps_to": "relation.type=phosphorylates" },
+    { "id": "l5", "visual": "实线箭头", "meaning": "转录", "maps_to": "relation.type=transcribes" }
+  ],
+  "source_note": "示例图：实体与关系均来自 example_material.txt（示意材料），表达量为示意数据。"
+}

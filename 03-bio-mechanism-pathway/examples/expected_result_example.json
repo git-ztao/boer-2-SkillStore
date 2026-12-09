@@ -1,0 +1,38 @@
+{
+  "_comment": "示例输出（EXAMPLE ONLY）：仅示意 result.json 字段结构，内容为虚构示意机制，不是任何正式案例结果。",
+  "case_id": "EXAMPLE-CASE-000",
+  "status": "partial",
+  "editable_source": {
+    "path": "pathway.svg", "format": "SVG",
+    "layers": ["background", "compartments", "relations", "entities", "legend"], "editable_text": true
+  },
+  "exports": [{ "path": "pathway.svg", "format": "SVG", "note": "示例环境无 SVG→PNG 转换器" }],
+  "entity_ledger": [
+    { "id": "e_rec", "symbol": "REC-A", "kind": "receptor", "species": "Homo sapiens", "compartment": "c_mem",
+      "transmembrane": true, "aliases": [{ "name": "REC-alpha", "source": "材料中的旧名" }],
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "Ligand A 与跨膜受体 Receptor A 结合" } }
+  ],
+  "relation_ledger": [
+    { "id": "r2", "from": "e_rec", "to": "e_kin", "type": "phosphorylates", "feedback": false,
+      "evidence_strength": "high", "source": { "file": "example_material.txt", "locator": "第2段", "quote": "受体使 Kinase B 磷酸化" } }
+  ],
+  "compartments": [
+    { "id": "c_extra", "label": "细胞外", "membrane": false },
+    { "id": "c_mem", "label": "细胞膜", "membrane": true },
+    { "id": "c_cyto", "label": "细胞质", "membrane": false },
+    { "id": "c_nuc", "label": "细胞核", "membrane": false }
+  ],
+  "encoding": { "channel": "color", "type": "continuous", "meaning": "相对表达量（log2FC，示意）", "bins": [0.0, 3.0], "source": "example_table.csv" },
+  "legend_mapping": [
+    { "visual": "实线T形端", "meaning": "抑制", "maps_to": "relation.type=inhibits" }
+  ],
+  "checks": { "validation": "pass", "layout": "pass", "export": "unavailable" },
+  "uncertainty": [
+    "示例环境未安装 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/pathwaykit.py export --ir pathway_ir.json --outdir . --dpi 600",
+    "INHIB-E 的抑制强度材料未量化，evidence_strength 记为 low"
+  ],
+  "change_log": [
+    "v1: 依据 example_material.txt 生成 6 实体 5 关系、4 个区室带",
+    "v1: 受体 REC-A 置于膜区室；跨膜过程未单独画 transports 边（材料未描述入核过程）"
+  ]
+}

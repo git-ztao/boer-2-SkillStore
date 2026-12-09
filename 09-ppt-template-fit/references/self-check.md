@@ -1,0 +1,41 @@
+# 自查清单（学术 PPT 模板与格式适配）
+
+## A. 任务完成度
+- [ ] 读的是 `case.json` / `task.md` 与模板文件的实际内容
+- [ ] 页数、导出格式符合任务要求
+- [ ] `result.json` 含 `case_id` 与 `output_contract` 全部字段
+- [ ] 产物在 `/app/output`
+
+## B. 模板与版式
+- [ ] `meta.template` 声明了路径或 `provided_by_case`
+- [ ] 版式清单与模板实际版式一致
+- [ ] 每页 `layout` 都取自模板版式列表
+- [ ] 每页声明 `placeholders`，内容确实写入对应占位符
+- [ ] 未覆盖母版的标题样式、主题字体、配色与页脚
+- [ ] `master_inherited: false` 的页已写明原因与补救方式
+
+## C. 样式与批量一致性
+- [ ] 西文字体、中文字体、标题字号、正文字号全册统一
+- [ ] 配色只使用模板调色板
+- [ ] 页脚文本与位置全册一致
+- [ ] 页码规则统一且连续（封面是否编号已写进 `page_number_rule`）
+- [ ] 图注字号与位置统一
+
+## D. 图表
+- [ ] 图片等比缩放（`aspect_locked: true`），无拉伸、无关键信息裁切
+- [ ] 重绘图给出 `redraw_source`
+- [ ] 图注保留原编号与原图注文字
+- [ ] 缺图已用编号+图注占位并写入 `uncertainty`
+
+## E. 导出与渲染一致性
+- [ ] 导出页数与源文件一致
+- [ ] 字体未被替换（font-discovery 已确认）
+- [ ] 文字未溢出占位符（`check_report.json` 的 `overflow_risk` 已处理）
+- [ ] 页脚、页码、图片比例在导出件中与源文件一致
+- [ ] 导出件由源文件生成，未手工修改
+
+## F. 可核验与诚实性
+- [ ] `deck_ir.json` 可复跑出同一版式
+- [ ] `validation_report.json` errors 为 0，warnings 逐条处理
+- [ ] 模板缺失、字体替换、导出失败分别说明
+- [ ] `change_log` 记录每轮修改及依据；`status` 与实际一致

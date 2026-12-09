@@ -1,0 +1,128 @@
+---
+name: apparatus-tech-route
+description: 从装置清单、工艺描述或方法段落生成实验装置图、步骤流程图与技术路线图。先把材料解析成“部件—接口—连接—步骤—流向—阶段”的结构化中间表示，再用脚本校验连接方向、步骤编号与正文顺序、并行支路与回流、阶段依赖（必须为 DAG）与图例覆盖，输出分层可编辑 SVG 与导出件。适用于需要每个部件、每条管路、每个编号都能回到材料的方法类图稿。
+---
+
+# 实验装置与技术路线图 Skill
+
+## 1. 用途与适用条件
+
+**用途**：把"装置怎么搭、步骤怎么走、物料从哪来到哪去、技术路线分几个阶段"画成一张别人能看懂、且能逐项核对的图。
+
+**适用**：实验装置图、工艺流程图、带编号的步骤流程图、技术路线图（阶段—里程碑—依赖）的**生成**与**编辑**。
+
+**不适用**：数据分析与数值拟合；判断实验方案本身的科学合理性；论文排版与期刊投稿格式适配。
+
+**判断做对的三件事**（题面原话）：每个实体可追溯到输入材料；连接与先后顺序成立；交付物可被他人打开、修改并复跑出同一张图。
+
+## 2. 运行环境与输入
+
+- 输入 `/input/case.json` 与同目录 `task.md`，**读实际文件**。
+- 工作目录 `/app/work`，交付目录 `/app/output`。
+- 自带 `scripts/apparatuskit.py`（仅标准库）：`validate / render / export / check / all`。
+- 环境工具以 `environment/resources.yaml` 为准。
+- 预算约 64 次模型请求 / 900 秒 / 单次 16384 token：先落盘再优化。
+
+## 3. 输出契约
+
+`/app/output/result.json` 必须含 `case_id` 与 `case.json` 中 `output_contract` 的全部字段。缺省字段集：
+
+```json
+{
+  "case_id": "...",
+  "status": "complete | partial | failed",
+  "editable_source": {"path": "apparatus.svg", "format": "SVG",
+                      "layers": ["background","phases","connections","units","steps","legend"], "editable_text": true},
+  "exports": [{"path": "apparatus.png", "format": "PNG", "dpi": 600}],
+  "unit_ledger": [{"id":"u_reactor","name":"固定床反应器","kind":"reactor","phase":"p2",
+                   "params":{"温度":"300 ℃"},"source":{"file":"...","locator":"...","quote":"..."}}],
+  "connection_ledger": [{"id":"c3","from":"u_reactor","to":"u_cond","stream":"material",
+                         "from_port":"out","to_port":"in","source":{...}}],
+  "step_ledger": [{"no":3,"text":"...","unit_ids":["u_reactor"],"text_order":3,"terminal":false,"source":{...}}],
+  "phase_ledger": [{"id":"p2","name":"...","goal":"...","inputs":[],"outputs":[],"depends_on":["p1"]}],
+  "legend_mapping": [{"visual":"蓝色实线箭头","meaning":"物料流向","maps_to":"stream=material"}],
+  "checks": {"validation":"pass","layout":"pass","export":"pass|unavailable"},
+  "uncertainty": ["..."],
+  "change_log": ["v1: 依据材料生成 5 部件 5 连接 5 步骤 3 阶段"]
+}
+```
+
+同时交付：`apparatus.svg`、`apparatus_ir.json`、导出件、`validation_report.json`、`layout_report.json`、`export_report.json`、`check_report.json`。
+
+## 4. 工作流程
+
+### 步骤 1：读材料，拆出四张清单
+1. **部件清单**：名称、类别、参数（温度/流量/型号等，材料有就写，没有不补）、所属阶段、接口（ports）。
+2. **连接清单**：`from → to`、接口名、流向类型（物料/能量/信息/废料/控制）、是否双向。
+3. **步骤清单**：编号、文本、关联部件或阶段、正文顺序（`text_order`）、是否并行、是否回流、是否终止。
+4. **阶段清单**（技术路线）：阶段名、目标、方法、输入、产出、依赖阶段。
+
+材料没写的连接**不要补**；材料没写的步骤**不要加**。部件参数缺失写进 `uncertainty`。
+
+### 步骤 2：写 IR 并校验
+```bash
+python scripts/apparatuskit.py validate --ir /app/work/apparatus_ir.json --outdir /app/output
+```
+校验会拦下这些高频错误：
+- 连接端点不存在、自环、接口未在部件 `ports` 中声明；
+- 流向外未在词表内、缺来源定位；
+- 步骤编号重复、编号与正文顺序（`text_order`）不一致——**这是"步骤编号与正文错位"的直接检查**；
+- 回流目标不早于自身、同时声明终止与回流；
+- 技术路线阶段依赖成环（阶段必须是 DAG，否则"推进顺序"不成立）；
+- 图例未覆盖实际流向类型（warning）；孤立部件（warning）。
+
+`errors` 必须清零；`warnings` 逐条处理或写入 `uncertainty`。
+
+### 步骤 3：渲染
+```bash
+python scripts/apparatuskit.py render --ir /app/work/apparatus_ir.json --outdir /app/output
+```
+布局：阶段带纵向排列（表达推进顺序），阶段内部件按连接拓扑秩横向排列（表达上下游），连接用流向类型专属颜色与线型，步骤用编号圆点标在对应部件上（可与正文逐条对照）。
+- 图层固定为 `background / phases / connections / units / steps / legend`；节点 `unit-*`、连接 `conn-*`、步骤 `step-<编号>`，便于按 id 定位修改。
+- `layout_report.json` 报 `overflow` / `overlaps` 时：调画布、拆阶段、或用 `rank` 手工排序后重渲染；不要压字号。
+
+### 步骤 4：导出与检查
+```bash
+python scripts/apparatuskit.py export --ir /app/work/apparatus_ir.json --outdir /app/output --dpi 600
+python scripts/apparatuskit.py check  --ir /app/work/apparatus_ir.json --outdir /app/output
+```
+导出按 cairosvg → inkscape → rsvg-convert 尝试；全部不可用时写 `unavailable`，不要伪造 PNG。`check_report.json` 中 `svg.editable_text` 必须为 true。
+
+### 步骤 5：编辑任务
+保留旧版本（`apparatus_v1.svg`），只改 IR 后重跑；每次修改写一条 `change_log`（改了什么、依据哪段材料）。
+
+### 步骤 6：结果与自查
+按第 3 节写 `result.json`，逐条走 `references/self-check.md`。
+
+## 5. 硬性规则
+
+1. **不凭空补连接**：材料没写的管路、接口、部件一律不上图。
+2. **方向不反**：物料/能量/信息流向严格照材料；反向流动要显式声明 `reverse_of` 或 `bidirectional`。
+3. **编号可对照**：步骤编号必须与正文顺序一致，可逐条核对。
+4. **阶段是 DAG**：技术路线的阶段依赖不得成环；并列阶段用"无依赖"表达，不要用双向箭头。
+5. **图例自洽**：流向类型与图例一一对应。
+6. **可编辑优先**：分层 SVG、文字可编辑、id 语义化。
+
+## 6. 异常处理
+
+| 情况 | 处理 |
+| --- | --- |
+| 部件参数缺失 | 不补；写进 `uncertainty` |
+| 工艺描述歧义 | 保留两种解读到 `uncertainty`，图上只画材料明确支持的部分 |
+| 接口信息冲突 | 以材料原文为准，冲突写进 `uncertainty` 提示人工确认 |
+| 字体缺失 | 换可用字体或通用 sans-serif，如实记录 |
+| 导出失败 | 记录失败转换器与 stderr，交付 SVG + 可复现命令 |
+| 画布溢出 | 调画布尺寸或拆阶段/拆面板；不压字号 |
+
+## 7. 最小调用示例（示例，非正式案例结果）
+
+```bash
+python scripts/apparatuskit.py all --ir examples/minimal_apparatus_ir.json --outdir /tmp/example_out --dpi 600
+```
+示意输出（**示例**）：`validation_report.json` 中 `errors: []`；`apparatus.svg` 含 3 个阶段带、5 个 `unit-*`、5 个 `conn-*`、5 个 `step-*`；`layout_report.json` 中 `overflow: []`、`overlaps: []`。字段示例见 `examples/expected_result_example.json`。
+
+## 8. 限制与维护
+
+- 单阶段部件数 > 10 时需要手工指定 `rank` 或拆面板。
+- 流向词表覆盖常见类型；新增类型需同步 `references/stream-and-step-rules.md` 与脚本内 `STREAM_TYPES`。
+- 改动脚本后必须重跑示例自测，确认 `errors=0` 且 SVG 仍含 `<text>`。

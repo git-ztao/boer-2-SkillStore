@@ -1,0 +1,67 @@
+{
+  "_comment": "示例输入（EXAMPLE ONLY）：示意 apparatus_ir.json 的字段与调用方式，内容为虚构示意装置与路线，不是任何正式案例的材料或答案。",
+  "ir_version": "1.0",
+  "case_id": "EXAMPLE-CASE-000",
+  "title": "示例：某催化反应装置与技术路线（示意）",
+  "style": { "width_mm": 180, "height_mm": 130, "font_size_pt": 8, "line_width_pt": 0.75,
+             "palette": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"] },
+  "phases": [
+    { "id": "p1", "name": "阶段一 进料与预处理", "goal": "把原料稳定送入反应段",
+      "inputs": ["原料气"], "outputs": ["净化进料"], "methods": ["过滤", "预热"], "depends_on": [] },
+    { "id": "p2", "name": "阶段二 反应与分离", "goal": "完成催化反应并分离产物",
+      "inputs": ["净化进料"], "outputs": ["粗产物", "尾气"], "methods": ["固定床反应", "冷凝分离"], "depends_on": ["p1"] },
+    { "id": "p3", "name": "阶段三 表征与验证", "goal": "确认产物结构与收率",
+      "inputs": ["粗产物"], "outputs": ["表征报告"], "methods": ["GC-MS", "NMR"], "depends_on": ["p2"] }
+  ],
+  "units": [
+    { "id": "u_feed", "name": "进料泵", "kind": "pump", "phase": "p1",
+      "params": { "流量": "10 mL/min" },
+      "ports": [{ "name": "out" }],
+      "source": { "file": "example_material.txt", "locator": "装置清单第1项", "quote": "进料泵，流量 10 mL/min" } },
+    { "id": "u_filter", "name": "过滤器", "kind": "filter", "phase": "p1",
+      "params": { "孔径": "0.22 μm" },
+      "ports": [{ "name": "in" }, { "name": "out" }],
+      "source": { "file": "example_material.txt", "locator": "装置清单第2项", "quote": "0.22 μm 过滤器" } },
+    { "id": "u_reactor", "name": "固定床反应器", "kind": "reactor", "phase": "p2",
+      "params": { "温度": "300 ℃", "催化剂": "Cat-X" },
+      "ports": [{ "name": "in" }, { "name": "out" }],
+      "source": { "file": "example_material.txt", "locator": "装置清单第3项", "quote": "固定床反应器，300 ℃，装填 Cat-X" } },
+    { "id": "u_cond", "name": "冷凝器", "kind": "cooler", "phase": "p2",
+      "params": { "温度": "5 ℃" },
+      "ports": [{ "name": "in" }, { "name": "out" }, { "name": "vent" }],
+      "source": { "file": "example_material.txt", "locator": "装置清单第4项", "quote": "冷凝器 5 ℃，尾气经 vent 排出" } },
+    { "id": "u_gcms", "name": "GC-MS", "kind": "instrument", "phase": "p3",
+      "params": {},
+      "ports": [{ "name": "in" }],
+      "source": { "file": "example_material.txt", "locator": "方法部分第5段", "quote": "产物经 GC-MS 表征" } }
+  ],
+  "connections": [
+    { "id": "c1", "from": "u_feed", "to": "u_filter", "from_port": "out", "to_port": "in",
+      "stream": "material", "label": "原料", "source": { "file": "example_material.txt", "locator": "装置清单连接1", "quote": "泵出口接过滤器入口" } },
+    { "id": "c2", "from": "u_filter", "to": "u_reactor", "from_port": "out", "to_port": "in",
+      "stream": "material", "label": "净化进料", "source": { "file": "example_material.txt", "locator": "装置清单连接2", "quote": "过滤器出口接反应器入口" } },
+    { "id": "c3", "from": "u_reactor", "to": "u_cond", "from_port": "out", "to_port": "in",
+      "stream": "material", "label": "反应产物", "source": { "file": "example_material.txt", "locator": "装置清单连接3", "quote": "反应器出口接冷凝器" } },
+    { "id": "c4", "from": "u_cond", "to": "u_gcms", "from_port": "out", "to_port": "in",
+      "stream": "material", "label": "粗产物", "source": { "file": "example_material.txt", "locator": "装置清单连接4", "quote": "冷凝液送 GC-MS" } },
+    { "id": "c5", "from": "u_cond", "to": "u_feed", "stream": "waste", "label": "尾气排出",
+      "source": { "file": "example_material.txt", "locator": "装置清单连接5", "quote": "尾气经 vent 排出" } }
+  ],
+  "steps": [
+    { "id": "s1", "no": 1, "text": "启动进料泵，设定 10 mL/min", "phase": "p1", "unit_ids": ["u_feed"],
+      "text_order": 1, "source": { "file": "example_material.txt", "locator": "步骤1", "quote": "1. 启动进料泵" } },
+    { "id": "s2", "no": 2, "text": "原料经 0.22 μm 过滤器净化", "phase": "p1", "unit_ids": ["u_filter"],
+      "text_order": 2, "source": { "file": "example_material.txt", "locator": "步骤2", "quote": "2. 经 0.22 μm 过滤器" } },
+    { "id": "s3", "no": 3, "text": "在 300 ℃ 固定床反应器中反应", "phase": "p2", "unit_ids": ["u_reactor"],
+      "text_order": 3, "source": { "file": "example_material.txt", "locator": "步骤3", "quote": "3. 300 ℃ 反应" } },
+    { "id": "s4", "no": 4, "text": "5 ℃ 冷凝分离粗产物，尾气排出", "phase": "p2", "unit_ids": ["u_cond"],
+      "text_order": 4, "source": { "file": "example_material.txt", "locator": "步骤4", "quote": "4. 冷凝分离" } },
+    { "id": "s5", "no": 5, "text": "GC-MS 表征产物", "phase": "p3", "unit_ids": ["u_gcms"],
+      "text_order": 5, "terminal": true, "source": { "file": "example_material.txt", "locator": "步骤5", "quote": "5. GC-MS 表征" } }
+  ],
+  "legend": [
+    { "id": "l1", "visual": "蓝色实线箭头", "meaning": "物料流向", "maps_to": "stream=material" },
+    { "id": "l2", "visual": "灰色虚线箭头", "meaning": "废料/排出", "maps_to": "stream=waste" }
+  ],
+  "source_note": "示例图：部件、连接与步骤均来自 example_material.txt（示意材料），非正式案例结果。"
+}

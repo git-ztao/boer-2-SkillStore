@@ -1,0 +1,128 @@
+---
+name: scientific-data-chart
+description: 从源数据表生成或编辑科研数据图表（柱状/折线/散点/箱线/热图）。建立“图元↔源数据行列”的双向映射台账，校验数值、轴标签单位、图例与系列、误差线含义、显著性与样本量，输出可编辑矢量源文件与合规导出件。适用于需要让每根柱子、每个点都能回溯到数据表某一格的可投稿图表场景。
+---
+
+# 科研数据图表生成与编辑 Skill
+
+## 1. 用途与适用条件
+
+**用途**：把源数据（CSV/Excel/统计结果/实验记录）变成一张数值准确、标注完整、可继续编辑、可投稿的图，并保留图与源数据的对应关系。
+
+**适用**：柱状图、折线图、散点图、箱线图、热图及多面板组合图的**生成**与**编辑**（改样式、改标注、换图型、改数据后重绘）。
+
+**不适用**：统计方法本身的选择与显著性计算是否成立（由数据分析方向负责）；实验方案设计；论文写作与版式美化。遇到需要重算统计量的需求，只做"按给定统计结果出图"，并在 `limits` 里说明未做统计推断。
+
+**判断做对的三件事**（题面原话）：图上每个图元能回到源数据字段；标注与图例与数据一致；交付物可编辑、可复核、可直接投稿。
+
+## 2. 运行环境与输入
+
+- 输入：`/input/case.json` 与同目录 `task.md`，**读实际文件**，不要按文件名或标签臆测内容。
+- 工作目录 `/app/work`，交付目录 `/app/output`。
+- 自带 `scripts/chartkit.py`（仅标准库）。有 matplotlib 时用于出版级输出；没有时自动退回内置 SVG 渲染器，并在 `render_report.json` 里如实记录。
+- 环境工具以 `environment/resources.yaml` 为准（先读再假设）。
+- 预算约 64 次模型请求 / 900 秒 / 单次 16384 token：先落盘，再优化。
+
+## 3. 输出契约
+
+`/app/output/result.json` 必须含 `case_id` 与 `case.json` 中 `output_contract` 的全部字段。缺省字段集：
+
+```json
+{
+  "case_id": "...",
+  "status": "complete | partial | failed",
+  "chart_type": "bar",
+  "editable_source": {"path": "chart.svg", "format": "SVG", "editable_text": true},
+  "exports": [{"path": "chart.pdf", "format": "PDF", "vector": true},
+              {"path": "chart.png", "format": "PNG", "dpi": 600, "size_mm": [85, 60]}],
+  "data_source": {"file": "source.csv", "sha256_or_size": "...", "rows": 6, "columns": ["group","value","sd","n"]},
+  "field_mapping": [{"series": "Control", "column": "value", "rows": [0,1,2], "error_column": "sd"}],
+  "glyph_ledger_path": "glyph_ledger.json",
+  "annotations": {"axis_units": "y: 相对表达量（a.u.）", "error_bars": "SD", "n_per_group": 3,
+                  "significance": [{"between": ["Control","Model"], "symbol": "**", "p": 0.004, "test": "..."}]},
+  "checks": {"validation": "pass", "glyph_mapping": "pass", "export": "pass|unavailable"},
+  "uncertainty": ["..."],
+  "change_log": ["v1: 依据 source.csv 绘制 2 系列 3 类别柱状图"]
+}
+```
+
+同时交付：`chart.svg`（可编辑矢量源）、`chart.pdf`/`chart.png`（导出件）、`chart_ir.json`（可复跑的中间表示）、`glyph_ledger.json`（图元↔数据映射）、`validation_report.json`、`render_report.json`、`check_report.json`。
+
+## 4. 工作流程
+
+### 步骤 1：读任务与源数据
+1. 读 `task.md`：确认图型、面板、目标尺寸、期刊/模板要求、是否要求改数据。
+2. 读源数据文件（CSV/Excel）。**记录文件路径、行列数、列名、单位**；Excel 用可用工具转 CSV 后再处理，不要凭印象取数。
+3. 明确每个系列对应哪一列、哪些行（`rows` 或 `filter`），以及误差线列、样本量列。
+
+### 步骤 2：写 IR（`chart_ir.json`）
+字段见 `examples/minimal_chart_ir.json`。要点：
+- `series[].column` 必填；`values` 必须与源数据逐格一致（不要取整、不要改写）。
+- 误差线用 `error_bars.meaning` 写明 SD/SEM/CI，并给出数据列。
+- 显著性标记必须写 `between`、`symbol`，并尽量给 `p` 与 `test`。
+- 轴标签必须带单位（`axes.y.label` 里含单位字符串）。
+
+### 步骤 3：校验（含数值 round-trip）
+```bash
+python scripts/chartkit.py validate --ir /app/work/chart_ir.json --outdir /app/output
+```
+- `errors` 必须清零：列不存在、图例数≠系列数、轴标签缺失、数值与源数据不一致、显著性引用了不存在的组，都会被拦下。
+- `warnings` 逐条处理：缺样本量、缺单位、缺检验方法等，要么补数据，要么写进 `uncertainty`。
+- **数值不一致是最严重的问题**，不要用"四舍五入"解释过去；确需展示取整值时，在 IR 里保留原始值并在 `change_log` 说明。
+
+### 步骤 4：生成图元↔数据台账
+```bash
+python scripts/chartkit.py ledger --ir /app/work/chart_ir.json --outdir /app/output
+```
+`glyph_ledger.json` 为每个图元记录 `series / 行号 / 列名 / 源值 / 绘制值 / 是否一致`。这是"从图回溯到数据、从数据定位到图元"的依据，评审与返修都靠它。
+
+### 步骤 5：渲染与导出
+```bash
+python scripts/chartkit.py render --ir /app/work/chart_ir.json --outdir /app/output --dpi 600
+python scripts/chartkit.py check  --ir /app/work/chart_ir.json --outdir /app/output
+```
+- 渲染器优先 matplotlib（SVG/PDF/PNG 全出），缺失时退回内置 SVG 渲染器（支持 bar/line/scatter），并在 `render_report.json` 写明 `renderer` 与 `fallback_reason`。
+- 中文标注：先确认可用字体（font-discovery），把字体名写进 `style.font_family`；字体缺失导致方框时，如实记录，不要假装正常。
+- 样式规范见 `references/style-and-export.md`；期刊硬性参数以 `task.md` 为准。
+
+### 步骤 6：编辑任务（改数据/改样式/改标注）
+1. 只改 IR 的对应字段，不手改导出件。
+2. 改数据后**必须重跑** `validate` 与 `ledger`，确认 `mismatch=0`。
+3. 每次修改记一条 `change_log`（改了什么、依据哪条要求、是否影响其他图元）。
+
+### 步骤 7：写结果与自查
+按第 3 节写 `result.json`，逐条走 `references/self-check.md`。
+
+## 5. 硬性规则
+
+1. **数值不改写**：图中数值必须与源数据一致；单位、量级、符号照抄。
+2. **图例与系列一一对应**：多一个、少一个都算错。
+3. **误差线必须写明含义**：SD/SEM/CI 不能只画不说明。
+4. **显著性必须可核对**：给 `between`、`symbol`，尽量给 `p` 与检验方法。
+5. **可编辑优先**：矢量源文件文字不得转曲；位图不能当源文件。
+6. **诚实状态**：渲染器缺失、字体缺失、数据缺列都写进 `uncertainty` 或 `status=partial`。
+
+## 6. 异常处理
+
+| 情况 | 处理 |
+| --- | --- |
+| 数据缺列 / 空值 | 不猜；补数据源或把该图元排除并写进 `uncertainty` |
+| 量级异常（相差数个数量级） | 考虑对数轴或拆面板；必须显式声明 `scale`，不能默默压缩 |
+| 标签过长遮挡 | 旋转刻度、缩写并在图注展开、或加大画布；不压字号到不可读 |
+| 中文乱码 / 字体缺失 | 查可用字体后重渲染；找不到就如实记录 |
+| 导出失败 | 记录失败原因与可复现命令；交付 SVG + 说明 |
+| 源数据与图注矛盾 | 以源数据为准出图，把矛盾写进 `uncertainty` 并提示人工确认 |
+| 显著性无法从材料获得 | 不画星号；写明"材料未提供检验结果" |
+
+## 7. 最小调用示例（示例，非正式案例结果）
+
+```bash
+python scripts/chartkit.py all --ir examples/minimal_chart_ir.json --outdir /tmp/example_out --dpi 600
+```
+示意输出（**示例**）：`validation_report.json` 中 `errors: []`、`checked_cells: 6`；`glyph_ledger.json` 中 `mismatch: 0`；`render_report.json` 记录实际渲染器；产物含 `chart.svg`（及 PDF/PNG，视环境而定）。字段示例见 `examples/expected_result_example.json`。
+
+## 8. 限制与维护
+
+- 内置 SVG 渲染器只支持 bar/line/scatter；box/heatmap 需要 matplotlib。
+- 单图系列数 > 6 或类别数 > 20 时建议拆面板，避免图例与标签不可读。
+- 改动 `chartkit.py` 后必须用 `examples/minimal_chart_ir.json` 重跑自测，确认 `errors=0` 且 `mismatch=0`。

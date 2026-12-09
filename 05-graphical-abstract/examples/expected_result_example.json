@@ -1,0 +1,37 @@
+{
+  "_comment": "示例输出（EXAMPLE ONLY）：仅示意 result.json 字段结构，内容为虚构示意研究，不是任何正式案例结果。",
+  "case_id": "EXAMPLE-CASE-000",
+  "status": "partial",
+  "editable_source": {
+    "path": "graphical_abstract.svg", "format": "SVG",
+    "layers": ["background", "panels", "reading-order", "key-numbers", "legend"], "editable_text": true
+  },
+  "exports": [{ "path": "graphical_abstract.svg", "format": "SVG", "note": "示例环境无 SVG→PNG 转换器" }],
+  "panels": [
+    { "id": "A", "role": "question", "headline": "界面缺陷限制了该材料的循环寿命",
+      "points": [{ "text": "循环 100 次后容量保持率下降明显",
+                   "source": { "file": "example_material.txt", "locator": "第1段", "quote": "循环 100 次后容量保持率下降明显" } }],
+      "source": { "file": "example_material.txt", "locator": "第1段", "quote": "界面缺陷限制循环寿命" } }
+  ],
+  "reading_order": ["A", "B", "C", "D"],
+  "key_numbers": [
+    { "value": "91%", "unit": "%", "label": "容量保持率",
+      "source": { "file": "example_material.txt", "locator": "第3段", "quote": "容量保持率由 62% 提升至 91%" } }
+  ],
+  "caption_only": ["具体循环次数与倍率条件"],
+  "legend_mapping": [
+    { "channel": "bar_length", "visual": "条形长度", "meaning": "容量保持率" },
+    { "channel": "thickness", "visual": "线宽", "meaning": "钝化层厚度" }
+  ],
+  "conclusion": { "text": "界面钝化可推广到同类材料体系",
+                  "source": { "file": "example_material.txt", "locator": "第4段", "quote": "界面钝化可推广到同类材料体系" } },
+  "checks": { "validation": "pass", "layout": "pass", "export": "unavailable" },
+  "uncertainty": [
+    "示例环境无 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/gakit.py export --ir ga_ir.json --outdir . --dpi 600",
+    "材料未给出循环倍率条件，已移入 caption_only"
+  ],
+  "change_log": [
+    "v1: 依据 example_material.txt 生成 4 面板（问题/方法/结果/结论）与 2 个关键数值",
+    "v1: 具体循环条件移入 caption_only，不上图"
+  ]
+}

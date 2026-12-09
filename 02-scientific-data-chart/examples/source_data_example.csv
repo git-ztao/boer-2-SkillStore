@@ -1,0 +1,7 @@
+group,treatment,value,sd,n
+Control,Vehicle,1.02,0.11,3
+Control,Drug A,1.35,0.14,3
+Control,Drug B,0.78,0.09,3
+Model,Vehicle,2.41,0.21,3
+Model,Drug A,1.62,0.18,3
+Model,Drug B,1.15,0.12,3
