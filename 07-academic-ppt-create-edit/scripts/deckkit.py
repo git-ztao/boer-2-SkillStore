@@ -7,8 +7,8 @@ deckkit.py —— 学术 PPT 工具箱（页级大纲 → 校验 → 可编辑 p
   validate  按 profile 校验 deck_ir.json（来源可追溯、图表引用可解析、页数/时长预算、
             备注不与页面重复、数值未改写、模板与版式约束、批量一致性等）
   build     由 IR 生成可编辑演示文件：python-pptx 优先（按模板版式与占位符写入）；
-            python-pptx 缺失时生成 presentation.fodp（LibreOffice 可直接编辑）并尝试转 pptx，
-            同时给出 presentation.md + presentation.html 预览，全部如实标记
+            python-pptx 缺失时生成 deck.fodp（LibreOffice 可直接编辑）并尝试转 pptx，
+            同时给出 deck.md + deck.html 预览，全部如实标记
   export    导出 PDF + 逐页 PNG 预览（soffice → pdftoppm / PyMuPDF 逐级兜底）
   check     检查 pptx：页数、备注、版式与占位符使用、母版继承、文字溢出风险
   edit      源保留式编辑：在已有 pptx 上按 ops.json 局部改写，保留原有版式与格式
@@ -55,24 +55,6 @@ _EXTRA_PATHS = {
     "libreoffice": ["/usr/bin/libreoffice", "/usr/local/bin/libreoffice"],
     "pdftoppm": ["/usr/bin/pdftoppm", "/usr/local/bin/pdftoppm"],
 }
-
-
-def _load_asset(name, default=None):
-    """读取 ../assets/<name>；缺失或损坏时回退默认值，保证脚本可独立运行。"""
-    try:
-        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
-        if os.path.exists(p):
-            with open(p, "r", encoding="utf-8") as f:
-                return json.load(f)
-    except Exception:
-        pass
-    return {} if default is None else default
-
-
-ASSET_THEME = _load_asset("theme.json")
-ASSET_LAYOUT = _load_asset("layout-map.json")
-if ASSET_LAYOUT.get("role_layout_hints"):
-    ROLE_LAYOUT_HINTS.update(ASSET_LAYOUT["role_layout_hints"])
 
 
 def load_json(p):
@@ -354,8 +336,8 @@ def build_pptx(ir, out_pptx, base=None):
     if not src:
         prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     style = ir.get("style") or {}
-    title_pt = float(style.get("title_size_pt") or ASSET_THEME.get("title_size_pt") or 28)
-    body_pt = float(style.get("body_size_pt") or ASSET_THEME.get("body_size_pt") or 18)
+    title_pt = float(style.get("title_size_pt", 28))
+    body_pt = float(style.get("body_size_pt", 18))
 
     title_types = (PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE)
     body_types = (PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT, PP_PLACEHOLDER.SUBTITLE)
@@ -531,9 +513,9 @@ def build_fodp(ir, path):
 
 
 def build_fallback(ir, outdir):
-    """无 python-pptx 时：输出可编辑 .fodp + presentation.md + presentation.html，并尝试转 pptx。"""
+    """无 python-pptx 时：输出可编辑 .fodp + deck.md + deck.html，并尝试转 pptx。"""
     os.makedirs(outdir, exist_ok=True)
-    fodp = build_fodp(ir, os.path.join(outdir, "presentation.fodp"))
+    fodp = build_fodp(ir, os.path.join(outdir, "deck.fodp"))
     md = [f"# {(ir.get('meta') or {}).get('title', 'deck')}", ""]
     html = ["<!doctype html><meta charset='utf-8'><title>deck preview</title>",
             "<style>body{font-family:sans-serif;margin:24px}.slide{border:1px solid #ccc;border-radius:8px;"
@@ -554,24 +536,24 @@ def build_fallback(ir, outdir):
         if s.get("figure"):
             html.append(f"<p><em>{s['figure'].get('caption')}</em></p>")
         html.append(f"<div class='notes'>备注：{s.get('notes','')}</div></section>")
-    with open(os.path.join(outdir, "presentation.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(outdir, "deck.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
-    with open(os.path.join(outdir, "presentation.html"), "w", encoding="utf-8") as f:
+    with open(os.path.join(outdir, "deck.html"), "w", encoding="utf-8") as f:
         f.write("\n".join(html))
 
     rep = {"builder": "fodp", "pptx": None, "fodp": fodp,
-           "files": ["presentation.fodp", "presentation.md", "presentation.html"],
-           "note": "未安装 python-pptx：已交付 LibreOffice 可编辑的 presentation.fodp 与预览"}
+           "files": ["deck.fodp", "deck.md", "deck.html"],
+           "note": "未安装 python-pptx：已交付 LibreOffice 可编辑的 deck.fodp 与预览"}
     soffice = _which("soffice", "libreoffice")
     if soffice:
         try:
             p = subprocess.run([soffice, "--headless", "--convert-to", "pptx", fodp, "--outdir", outdir],
                                capture_output=True, text=True, timeout=300)
-            pptx = os.path.join(outdir, "presentation.pptx")
+            pptx = os.path.join(outdir, "deck.pptx")
             if os.path.exists(pptx) and os.path.getsize(pptx) > 0:
                 rep["builder"] = "fodp+soffice"
                 rep["pptx"] = pptx
-                rep["files"].append("presentation.pptx")
+                rep["files"].append("deck.pptx")
             else:
                 rep["soffice_stderr"] = (p.stderr or "")[:200]
         except Exception as e:
@@ -580,7 +562,7 @@ def build_fallback(ir, outdir):
 
 
 def build(ir, outdir, base=None):
-    out_pptx = os.path.join(outdir, "presentation.pptx")
+    out_pptx = os.path.join(outdir, "deck.pptx")
     try:
         return build_pptx(ir, out_pptx, base=base)
     except ImportError as e:
@@ -647,19 +629,19 @@ def _previews_from_pdf(pdf, outdir, dpi=110):
 
 
 def export(outdir):
-    pptx = os.path.join(outdir, "presentation.pptx")
-    fodp = os.path.join(outdir, "presentation.fodp")
+    pptx = os.path.join(outdir, "deck.pptx")
+    fodp = os.path.join(outdir, "deck.fodp")
     src = pptx if os.path.exists(pptx) else (fodp if os.path.exists(fodp) else None)
     rep = {"status": "unavailable", "source": src, "pdf": None, "previews": [], "attempts": []}
     if not src:
-        rep["reason"] = "无 presentation.pptx / presentation.fodp，无法导出 PDF/PNG"
+        rep["reason"] = "无 deck.pptx / deck.fodp，无法导出 PDF/PNG"
         return rep
     soffice = _which("soffice", "libreoffice")
-    pdf = os.path.join(outdir, "presentation.pdf")
+    pdf = os.path.join(outdir, "deck.pdf")
     if not soffice:
         rep["attempts"].append({"tool": "soffice", "status": "unavailable", "reason": "not on PATH"})
         rep["note"] = ("未找到 soffice（LibreOffice）：无法导出 PDF/PNG。可复现命令："
-                       "soffice --headless --convert-to pdf presentation.pptx --outdir .")
+                       "soffice --headless --convert-to pdf deck.pptx --outdir .")
         return rep
     try:
         p = subprocess.run([soffice, "--headless", "--convert-to", "pdf", src, "--outdir", outdir],
@@ -686,12 +668,12 @@ def export(outdir):
 
 # ------------------------------------------------------------------ check
 def check(outdir, ir):
-    rep = {"pptx": {"exists": os.path.exists(os.path.join(outdir, "presentation.pptx"))}}
+    rep = {"pptx": {"exists": os.path.exists(os.path.join(outdir, "deck.pptx"))}}
     if rep["pptx"]["exists"]:
         try:
             from pptx import Presentation
             from pptx.util import Emu
-            prs = Presentation(os.path.join(outdir, "presentation.pptx"))
+            prs = Presentation(os.path.join(outdir, "deck.pptx"))
             rep["pptx"]["slides"] = len(prs.slides)
             notes_ok, overflow, layout_usage = 0, [], []
             for i, sl in enumerate(prs.slides):
@@ -717,7 +699,7 @@ def check(outdir, ir):
             rep["pptx"]["slides_using_placeholders"] = sum(1 for u in layout_usage if u["placeholders"] > 0)
         except Exception as e:
             rep["pptx"]["parse_error"] = str(e)[:160]
-    for name in ("presentation.pdf", "presentation.fodp", "presentation.md", "presentation.html"):
+    for name in ("deck.pdf", "deck.fodp", "deck.md", "deck.html"):
         p = os.path.join(outdir, name)
         rep[name] = {"exists": os.path.exists(p), "bytes": os.path.getsize(p) if os.path.exists(p) else 0}
     previews = sorted(f for f in (os.listdir(outdir) if os.path.isdir(outdir) else [])
@@ -894,59 +876,10 @@ def diff(ir_a, ir_b):
     return out
 
 
-
-def records(ir, outdir, profile):
-    """按平台 execution-contract 生成 plan / claim-source / time / change 四份记录。"""
-    slides = ir.get("slides") or []
-    meta = ir.get("meta") or {}
-    plan = {"case_id": ir.get("case_id"), "profile": profile, "slide_count": len(slides),
-            "slides": [{"index": i + 1, "id": s.get("id"), "role": s.get("role"),
-                        "layout": s.get("layout"), "claim": s.get("claim"),
-                        "bullets": len(s.get("bullets") or []),
-                        "figure": (s.get("figure") or {}).get("ref")}
-                       for i, s in enumerate(slides)]}
-    claims = []
-    for i, s in enumerate(slides):
-        sid = s.get("id") or ("S%d" % (i + 1))
-        if s.get("claim"):
-            claims.append({"slide": sid, "kind": "claim", "text": s["claim"], "source": s.get("source")})
-        for b in (s.get("bullets") or []):
-            if isinstance(b, dict):
-                claims.append({"slide": sid, "kind": "bullet", "text": b.get("text"), "source": b.get("source")})
-            else:
-                claims.append({"slide": sid, "kind": "bullet", "text": str(b), "source": None})
-    missing = [c for c in claims if not c.get("source")]
-    claim_rec = {"total": len(claims), "with_source": len(claims) - len(missing),
-                 "missing_source": [c.get("text") for c in missing][:50], "claims": claims}
-    est = None
-    vp = os.path.join(outdir, "validation_report.json")
-    if os.path.exists(vp):
-        try:
-            est = load_json(vp).get("estimated_speaking_min")
-        except Exception:
-            est = None
-    time_rec = {"target_min": meta.get("duration_min"), "estimated_speaking_min": est,
-                "notes_chars": sum(len(s.get("notes") or "") for s in slides),
-                "note": "estimated_speaking_min 取自 validation_report.json；与 target_min 偏差超过 20% 需调整页数或备注"}
-    change_rec = {"edits": [], "skipped": [], "note": "未执行 edit；如已执行，records 会自动汇总 edit_report.json"}
-    ep = os.path.join(outdir, "edit_report.json")
-    if os.path.exists(ep):
-        try:
-            e = load_json(ep)
-            change_rec = {"edits": e.get("ops_applied") or [], "skipped": e.get("ops_skipped") or [],
-                          "source": "edit_report.json"}
-        except Exception:
-            pass
-    for name, obj in (("plan_record.json", plan), ("claim_source_record.json", claim_rec),
-                      ("time_record.json", time_rec), ("change_record.json", change_rec)):
-        save_json(obj, os.path.join(outdir, name))
-    return {"slides": len(slides), "claims": len(claims), "missing_source": len(missing)}
-
-
 def main():
     ap = argparse.ArgumentParser(description="deckkit: 学术 PPT 校验/构建/导出/检查/源保留式编辑/版本比对")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("validate", "build", "export", "check", "all", "diff", "edit", "records"):
+    for name in ("validate", "build", "export", "check", "all", "diff", "edit"):
         p = sub.add_parser(name)
         if name == "edit":
             p.add_argument("--src", required=True, help="起始演示文稿（pptx）")
@@ -1002,9 +935,6 @@ def main():
         print(json.dumps({"stage": "export", "status": r["status"],
                           "pdf": bool(r.get("pdf")), "previews": len(r.get("previews") or [])},
                          ensure_ascii=False))
-    if a.cmd in ("records", "all"):
-        rr = records(ir, outdir, a.profile)
-        print(json.dumps({"stage": "records", **rr}, ensure_ascii=False))
     if a.cmd in ("check", "all"):
         c = check(outdir, ir)
         save_json(c, os.path.join(outdir, "check_report.json"))

@@ -20,9 +20,8 @@ description: 把学术内容适配到指定 PPT 模板与版式，并保证批�
 - 输入 `/input/case.json` 与同目录 `task.md`，**读实际文件**；模板文件路径来自任务给定（`meta.template.path`）。
 - 工作目录 `/app/work`，交付目录 `/app/output`。
 - 自带 `scripts/deckkit.py`（仅标准库；本赛题用 `--profile template`）：`validate / build / export / check / diff / all`。
-- python-pptx 可用时按**模板版式与占位符**生成可编辑 `presentation.pptx`：每页按 `layout` 名 → 角色提示 → 占位符配对挑选版式，标题/正文写入真实占位符，图片优先插入图片占位符，备注写入备注页；`build_report.json` 的 `per_slide` 记录每页实际版式与命中的占位符。python-pptx 缺失时生成 LibreOffice 可直接编辑的 `presentation.fodp` 并尝试用 soffice 转 `presentation.pptx`，同时给出 `presentation.md` + `presentation.html` 预览，全部如实标记。
+- python-pptx 可用时按**模板版式与占位符**生成可编辑 `deck.pptx`：每页按 `layout` 名 → 角色提示 → 占位符配对挑选版式，标题/正文写入真实占位符，图片优先插入图片占位符，备注写入备注页；`build_report.json` 的 `per_slide` 记录每页实际版式与命中的占位符。python-pptx 缺失时生成 LibreOffice 可直接编辑的 `deck.fodp` 并尝试用 soffice 转 `deck.pptx`，同时给出 `deck.md` + `deck.html` 预览，全部如实标记。
 - 预算约 64 次模型请求 / 900 秒 / 单次 16384 token：先落盘再优化。
-- 运行时还须读取：`/input/material.json`、`/input/artifacts/slide-workorder.json`、`/input/target-template.pptx`（模板继承）、`/input/starting-deck.pptx`（编辑/适配起点）。**workorder 中的模式（create / edit / adapt）、总页数、时长、受众、源保留与模板继承要求优先级高于默认值**；与材料冲突时按 workorder 执行并在 `exceptions` 说明。
 
 ## 3. 输出契约
 
@@ -30,57 +29,27 @@ description: 把学术内容适配到指定 PPT 模板与版式，并保证批�
 
 ```json
 {
-  "case_id": "<来自 case.json>",
+  "case_id": "...",
   "status": "complete | partial | failed",
-  "editable_source": {"path": "presentation.pptx", "format": "PPTX", "slides": 12,
-                      "template_inherited": true, "notes_present": true},
-  "export_artifact": [
-    {"path": "presentation.pdf", "format": "PDF"},
-    {"path": "previews/slide-01.png", "format": "PNG", "page": 1},
-    {"path": "previews/slide-02.png", "format": "PNG", "page": 2}
-  ],
-  "content_map": {
-    "slide_ledger": [{"id": "S1", "role": "title", "claim": "...", "source": {"file": "...", "locator": "...", "quote": "..."}}],
-    "figure_inventory": [{"ref": "Fig. 2", "locator": "论文第5页图2", "used_on": ["S3"]}],
-    "plan_record": "plan_record.json",
-    "claim_source_record": "claim_source_record.json"
+  "template": {
+    "path": "/input/template.pptx", "provided_by_case": true,
+    "layouts": [{"name": "title", "placeholders": ["title", "subtitle"]}],
+    "masters": 1, "inherited": true
   },
-  "compliance_checks": {
-    "validation": "pass | fail",
-    "build": "pptx | fodp | fallback",
-    "export": "pass | partial | unavailable",
-    "slide_count_ok": true,
-    "time_fit": {"target_min": 10, "estimated_min": 9.5},
-    "pixel_inspection": "pass | fail",
-    "reports": ["validation_report.json", "build_report.json", "export_report.json", "check_report.json"]
-  },
-  "exceptions": ["论文未给出每组样本量 n，已在 S3 备注与本字段说明"],
-  "gain_evidence": {"caught_errors": [], "consistency_fixes": [],
-                    "traceability": {"slides_with_source": "5/5", "bullets_with_source": "12/12"}},
-  "change_log": ["v1: 生成 12 页骨架", "v2: S2 要点由 4 条压缩为 2 条（面向评审）"]
+  "style": {"font_latin": "Arial", "font_cjk": "Microsoft YaHei",
+            "title_size_pt": 28, "body_size_pt": 18, "palette": ["#1F3864", "#2E75B6", "#7F7F7F"]},
+  "slide_ledger": [{"id":"S3","layout":"figure","placeholders":{"title":"...","body":["..."],"picture":"Fig. 2"},
+                    "master_inherited": true, "footer":"组会汇报", "page_number": 3, "source":{...}}],
+  "consistency": {"fonts": "uniform", "footers": "uniform", "page_numbers": "uniform", "aspect_locked": true},
+  "editable_deck": {"path": "deck.pptx", "slides": 8, "notes": true},
+  "exports": [{"path": "deck.pdf", "format": "PDF"}, {"path": "preview/S3.png", "format": "PNG"}],
+  "checks": {"validation":"pass","build":"pptx|fallback","export":"pass|unavailable"},
+  "uncertainty": ["..."],
+  "change_log": ["v1: 套用模板 5 个版式，8 页"]
 }
 ```
 
-**字段对齐规则（必须执行）**
-- `case.json` 的 `output_contract` 若列出字段，**以它为准**：逐字段原样输出，字段名不得改写、不得用近义名替代、不得缺失。
-- 平台公开接口示例（`interface-example`）给出的字段集为：`case_id, status, editable_source, export_artifact, content_map, compliance_checks, exceptions`。本表与之一一对应，并额外补充 `gain_evidence`、`change_log`。
-- 原先的 `exports` / `previews` / `checks` / `uncertainty` 不再作为根字段：导出件与逐页预览写进 `export_artifact`，检查结果写进 `compliance_checks`，不确定性与失败原因写进 `exceptions`；台账与记录文件收进 `content_map`。
-
-### 3.1 必需产物与命名（平台契约）
-- `/app/output/presentation.pptx`：**真实可编辑**演示稿（含备注）；python-pptx 缺失时交付 `presentation.fodp` 并把 `status` 记为 `partial`。
-- `/app/output/presentation.pdf`：实际 PDF 导出。
-- `/app/output/previews/slide-XX.png`：逐页 PNG 预览（`pdf-render-tool` / `office-renderer` / `pdftoppm` 任选）。
-- 四份记录必须存在：`plan_record.json`（页序与角色）、`claim_source_record.json`（每条主张的来源）、`time_record.json`（讲述时长）、`change_record.json`（编辑前后差异）。一键生成：
-  ```bash
-  python scripts/deckkit.py records --ir /app/work/deck_ir.json --outdir /app/output --profile <paper|edit|talk|template>
-  ```
-- 模板与起始稿：案例提供 `target-template.pptx` → 用 `--base` 继承母版与版式（模板继承）；提供 `starting-deck.pptx` → 用 `edit` 做源保留式修改，**禁止整册重做**。
-
-### 3.2 像素自检（必做）
-导出后必须**实际查看** `presentation.pdf` 与逐页 PNG：确认无缺字/字体回退、无空白页、无文字溢出或遮挡、页数与要求一致、模板样式未被覆盖。发现问题 → 改 IR/版式 → 重新构建导出 → 复看；把发现与修复写进 `compliance_checks.pixel_inspection` 与 `change_log`。**不得**只看报告不看图。
-
-
-同时交付：`deck_ir.json`、`presentation.pptx`（python-pptx 缺失时为可编辑的 `presentation.fodp`）、`presentation.pdf` 与逐页 PNG 预览（可导出时）、`validation_report.json`、`build_report.json`、`export_report.json`、`check_report.json`。
+同时交付：`deck_ir.json`、`deck.pptx`（python-pptx 缺失时为可编辑的 `deck.fodp`）、`deck.pdf` 与逐页 PNG 预览（可导出时）、`validation_report.json`、`build_report.json`、`export_report.json`、`check_report.json`。
 
 ## 4. 工作流程
 
@@ -175,7 +144,7 @@ python scripts/deckkit.py all --ir examples/minimal_template_ir.json --outdir /t
 `build` 不再固定使用空白版式：按 `layout` 名精确匹配 → 角色提示（如 `title` → Title Slide、`result` → Title and Content）→ 标题+正文占位符配对 → 空白版式兜底的顺序挑版式，并把内容写进占位符；图片优先插入图片占位符（保持占位框内的原始比例），备注写入备注页。
 - `build_report.json` 的 `per_slide` 逐页记录 `layout` / `matched_by` / `placeholders_used`，可直接核对"内容是否写进了正确占位符"。
 - `--base <已有 pptx>`：以既有演示文稿为起始 deck 继续构建（题面要求 actual starting deck 时使用）。
-- python-pptx 缺失时改为产出 `presentation.fodp`（LibreOffice 可直接编辑）并尝试转 `presentation.pptx`，不再只给不可编辑的 md/html。
+- python-pptx 缺失时改为产出 `deck.fodp`（LibreOffice 可直接编辑）并尝试转 `deck.pptx`，不再只给不可编辑的 md/html。
 
 ### 9.2 导出兜底
 `export` = soffice 转 PDF + 逐页 PNG 预览（pdftoppm → PyMuPDF → soffice）。`check_report.json` 新增 `previews.count` 与 `layout_usage`，可核对每页版式、占位符数量与预览页数是否与源文件一致。
@@ -185,7 +154,7 @@ python scripts/deckkit.py all --ir examples/minimal_template_ir.json --outdir /t
 
 ```bash
 python scripts/deckkit.py edit --src /app/work/deck_v1.pptx --ops /app/work/ops.json \
-       --out /app/output/presentation.pptx --outdir /app/output
+       --out /app/output/deck.pptx --outdir /app/output
 ```
 
 | op | 必填字段 | 作用 |
@@ -200,37 +169,3 @@ python scripts/deckkit.py edit --src /app/work/deck_v1.pptx --ops /app/work/ops.
 
 - 每次编辑另存新文件，`edit_report.json` 记录每条 op 的 before/after 与未命中原因（`ops_skipped`），便于回退与复核。
 - 编辑后重跑 `export` + `check`，确认页数、预览与备注覆盖仍然正确。
-
-## 10. 增益证据、环境工具兜底与可复用资产（P0）
-
-### 10.1 必须写 `gain_evidence`
-`result.json` 必须包含 `gain_evidence`，用**可核对的数字**说明本 Skill 相比"直接让基础 Agent 做 PPT"多做了什么：
-
-```json
-"gain_evidence": {
-  "caught_errors": [{"what": "页 S4 引用的 Fig.3 不在 figures 台账", "how": "validate 报错", "fixed_to": "补台账或改引用"}],
-  "consistency_fixes": [{"what": "3 页备注与页面文字重复度 0.9", "how": "validate 相似度检查", "fixed_to": "改写为过渡与补充"}],
-  "traceability": {"slides_with_source": "5/5", "bullets_with_source": "12/12"},
-  "layout_evidence": "build_report.per_slide 记录每页版式与占位符",
-  "edits_preserved": "用 edit 子命令改写 2 处，版式与母版原样保留",
-  "baseline_risk": "不校验时最易出现的 3 类错误见 references/baseline-vs-skill.md"
-}
-```
-没有可核对数字就不要编；确实没拦住问题就写 `"caught_errors": []` 并在 `uncertainty` 里说明。
-
-### 10.2 环境工具兜底（脚本不可用时必须执行）
-若 `export_report.json` 的 `status != ok`（或 `pdf` / `previews` 缺失），**不要直接写 unavailable 收工**，按顺序改用环境提供的工具：
-1. `office-renderer`：把 `presentation.pptx` / `presentation.fodp` 渲染为 PDF 与 PNG；
-2. `pdf-render-tool`：把 `presentation.pdf` 渲染为**逐页 PNG 预览**；
-3. `browser-automation`：必要时打开 `presentation.html` 截图作为预览。
-
-产物必须**真实落盘**到 `/app/output`，并把实际路径写进 `result.json` 的 `export_artifact`；只有这些工具也失败时，才如实写 `unavailable`，并记录尝试过的工具与报错。
-
-### 10.3 起始 deck 与模板必须接上
-若 `/input`（或 `case.json`）提供了模板或起始演示文稿（`.pptx` / `.potx`），**必须**用 `--base <该文件>` 构建，或把它写进 `meta.template.path`；否则"套模板/基于起始 deck 编辑"这一条无法体现。
-
-### 10.4 可复用资产
-- `assets/theme.json`：字体、字号、配色、页脚与页码规则；IR 未给 `style` 时按此默认（`build` 读取）。
-- `assets/layout-map.json`：角色 → 版式 → 占位符映射；`build` 挑版式时优先读取并覆盖内置提示（`role_layout_hints`）。
-- 复用方式：换模板只改 `assets/layout-map.json` 与 `assets/theme.json`，不改脚本；跨题可整套拷贝 `assets/`。
-

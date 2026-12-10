@@ -107,8 +107,7 @@
   "checks": {
     "validation": "pass",
     "layout": "pass",
-    "export": "unavailable",
-    "pixel_inspection": "pass"
+    "export": "unavailable"
   },
   "uncertainty": [
     "示例环境未安装 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/pathwaykit.py export --ir pathway_ir.json --outdir . --dpi 600",
@@ -122,106 +121,5 @@
   "edit_report": {
     "path": "edit_report.json",
     "note": "使用 edit 子命令时产出，记录每条 op 的 before/after"
-  },
-  "gain_evidence": {
-    "caught_errors": [
-      {
-        "what": "示例：要点数值未在原文 quote 中出现",
-        "how": "validate 报错",
-        "fixed_to": "补 quote 或标 derived"
-      }
-    ],
-    "layout_fixes": [
-      {
-        "what": "示例：2 处文字溢出",
-        "how": "layout_report.overflow",
-        "fixed_to": "调整画布或拆行"
-      }
-    ],
-    "traceability": {
-      "entities_with_source": "6/6",
-      "relations_with_source": "5/5"
-    },
-    "edits_preserved": "示例：edit 子命令改写 2 处，其余逐字节保留",
-    "baseline_risk": "见 references/baseline-vs-skill.md"
-  },
-  "tool_fallback": {
-    "order": [
-      "script",
-      "office-renderer",
-      "browser-automation",
-      "pdf-render-tool"
-    ],
-    "note": "脚本导出不可用时必须改用环境工具并真实落盘预览"
-  },
-  "export_artifact": [
-    {
-      "path": "pathway.svg",
-      "format": "SVG",
-      "note": "示例环境无 SVG→PNG 转换器"
-    },
-    {
-      "path": "pathway.png",
-      "format": "PNG"
-    },
-    {
-      "path": "pathway.pdf",
-      "format": "PDF"
-    }
-  ],
-  "content_map": {
-    "entity_ledger": [
-      {
-        "id": "e_rec",
-        "symbol": "REC-A",
-        "kind": "receptor",
-        "species": "Homo sapiens",
-        "compartment": "c_mem",
-        "transmembrane": true,
-        "aliases": [
-          {
-            "name": "REC-alpha",
-            "source": "材料中的旧名"
-          }
-        ],
-        "source": {
-          "file": "example_material.txt",
-          "locator": "第1段",
-          "quote": "Ligand A 与跨膜受体 Receptor A 结合"
-        }
-      }
-    ],
-    "relation_ledger": [
-      {
-        "id": "r2",
-        "from": "e_rec",
-        "to": "e_kin",
-        "type": "phosphorylates",
-        "feedback": false,
-        "evidence_strength": "high",
-        "source": {
-          "file": "example_material.txt",
-          "locator": "第2段",
-          "quote": "受体使 Kinase B 磷酸化"
-        }
-      }
-    ],
-    "legend_mapping": [
-      {
-        "visual": "实线T形端",
-        "meaning": "抑制",
-        "maps_to": "relation.type=inhibits"
-      }
-    ]
-  },
-  "compliance_checks": {
-    "validation": "pass",
-    "layout": "pass",
-    "export": "unavailable",
-    "pixel_inspection": "pass"
-  },
-  "exceptions": [
-    "示例环境未安装 SVG→PNG 转换器，PNG 预览未生成；可复现命令：python scripts/pathwaykit.py export --ir pathway_ir.json --outdir . --dpi 600",
-    "INHIB-E 的抑制强度材料未量化，evidence_strength 记为 low"
-  ]
+  }
 }

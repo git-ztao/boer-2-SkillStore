@@ -101,8 +101,7 @@
   "checks": {
     "validation": "pass",
     "build": "fallback",
-    "export": "unavailable",
-    "pixel_inspection": "pass"
+    "export": "unavailable"
   },
   "uncertainty": [
     "论文图 2 为位图且未提供图片文件，页面以重绘占位，需人工替换",
@@ -117,100 +116,5 @@
   "edit_report": {
     "path": "edit_report.json",
     "note": "使用 edit 子命令时产出，记录每条 op 的 before/after 与未命中原因"
-  },
-  "gain_evidence": {
-    "caught_errors": [
-      {
-        "what": "示例：要点数值未在原文 quote 中出现",
-        "how": "validate 报错",
-        "fixed_to": "补 quote 或标 derived"
-      }
-    ],
-    "layout_fixes": [
-      {
-        "what": "示例：2 处文字溢出",
-        "how": "layout_report.overflow",
-        "fixed_to": "调整画布或拆行"
-      }
-    ],
-    "traceability": {
-      "entities_with_source": "6/6",
-      "relations_with_source": "5/5"
-    },
-    "edits_preserved": "示例：edit 子命令改写 2 处，其余逐字节保留",
-    "baseline_risk": "见 references/baseline-vs-skill.md"
-  },
-  "tool_fallback": {
-    "order": [
-      "script",
-      "office-renderer",
-      "browser-automation",
-      "pdf-render-tool"
-    ],
-    "note": "脚本导出不可用时必须改用环境工具并真实落盘预览"
-  },
-  "export_artifact": [
-    {
-      "path": "deck.pdf",
-      "format": "PDF"
-    },
-    {
-      "path": "slide-01.png",
-      "format": "PNG",
-      "note": "逐页预览，页数与源文件一致"
-    }
-  ],
-  "content_map": {
-    "slide_ledger": [
-      {
-        "id": "S2",
-        "role": "method",
-        "claim": "溶胶-凝胶法在表面形成 5 nm 钝化层",
-        "bullets": [
-          {
-            "text": "采用溶胶-凝胶法引入钝化层",
-            "source": {
-              "file": "example_paper.pdf",
-              "locator": "第2页第1段",
-              "quote": "采用溶胶-凝胶法引入钝化层"
-            }
-          },
-          {
-            "text": "钝化层厚度控制在 5 nm",
-            "source": {
-              "file": "example_paper.pdf",
-              "locator": "第2页第2段",
-              "quote": "钝化层厚度控制在 5 nm"
-            }
-          }
-        ],
-        "edit_ops": [
-          "compress",
-          "audience:reviewer"
-        ],
-        "edit_log": [
-          "v2: 面向评审把 4 条要点压缩为 2 条，前驱体条件与未做厚度梯度对比移入备注"
-        ],
-        "notes": "被问工艺细节时补充：前驱体浓度与陈化时间按论文条件执行；必须主动说明未做厚度梯度对比这一局限。",
-        "source": {
-          "file": "example_paper.pdf",
-          "locator": "第2页",
-          "quote": "溶胶-凝胶法引入钝化层"
-        }
-      }
-    ],
-    "plan_record": "plan_record.json",
-    "claim_source_record": "claim_source_record.json"
-  },
-  "compliance_checks": {
-    "validation": "pass",
-    "build": "fallback",
-    "export": "unavailable",
-    "pixel_inspection": "pass"
-  },
-  "exceptions": [
-    "论文图 2 为位图且未提供图片文件，页面以重绘占位，需人工替换",
-    "材料未给出每组样本量 n",
-    "示例环境无 python-pptx 与 soffice，未生成 pptx 与 PDF"
-  ]
+  }
 }
